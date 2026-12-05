@@ -178,6 +178,8 @@ export interface AuthState {
   maxUploadBytes: number;
   maxEditBytes: number;
   settings: ServerSettings;
+  /** Origin the Hermes window frames (ADR-0023); null when HERMES_URL is unset or locked. */
+  hermesUrl: string | null;
 }
 
 export interface TermInfo {

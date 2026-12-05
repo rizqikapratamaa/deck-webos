@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AppWindow, FolderOpen, Lock, type LucideIcon } from 'lucide-react';
-import { APPS, appOpenArgs } from '../apps/registry';
+import { APPS, appAvailable, appOpenArgs } from '../apps/registry';
 import type { AppDef } from '../apps/types';
 import { openFolder } from '../lib/open';
 import { useAuth } from '../stores/auth';
@@ -22,6 +22,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [sel, setSel] = useState(0);
   const windows = useWm((s) => s.windows);
   const home = useAuth((s) => s.state?.home ?? '~');
+  const hermesUrl = useAuth((s) => s.state?.hermesUrl ?? null);
   const lock = useAuth((s) => s.lock);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -40,13 +41,15 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       });
     }
     const all: Cmd[] = [
-      ...(Object.values(APPS) as AppDef[]).map((a) => ({
-        id: `app:${a.id}`,
-        label: a.title,
-        hint: a.description,
-        icon: a.icon,
-        run: () => wm.open(appOpenArgs(a.id)),
-      })),
+      ...(Object.values(APPS) as AppDef[])
+        .filter((a) => appAvailable(a.id, hermesUrl))
+        .map((a) => ({
+          id: `app:${a.id}`,
+          label: a.title,
+          hint: a.description,
+          icon: a.icon,
+          run: () => wm.open(appOpenArgs(a.id)),
+        })),
       ...windows.map((w) => ({
         id: `win:${w.id}`,
         label: w.title,
@@ -65,7 +68,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     if (out.length) return out;
     const needle = query.toLowerCase();
     return needle ? all.filter((c) => `${c.label} ${c.hint}`.toLowerCase().includes(needle)) : all;
-  }, [q, windows, home, lock]);
+  }, [q, windows, home, lock, hermesUrl]);
 
   useEffect(() => input.current?.focus(), []);
   useEffect(() => setSel(0), [q]);

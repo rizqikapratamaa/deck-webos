@@ -1,5 +1,6 @@
 import { LayoutGrid } from 'lucide-react';
-import { APPS, DOCK_APPS, appOpenArgs } from '../apps/registry';
+import { APPS, DOCK_APPS, appAvailable, appOpenArgs } from '../apps/registry';
+import { useAuth } from '../stores/auth';
 import { useWm, wm } from '../wm/store';
 import styles from './Dock.module.css';
 
@@ -12,6 +13,7 @@ export function Dock({ mobile, onSwitcher }: { mobile: boolean; onSwitcher: () =
   const windows = useWm((s) => s.windows);
   const focusedId = useWm((s) => s.focusedId);
   const focusedApp = windows.find((w) => w.id === focusedId)?.app;
+  const hermesUrl = useAuth((s) => s.state?.hermesUrl);
   // Apps not in the dock still show while they have windows open.
   const extra = [...new Set(windows.map((w) => w.app))]
     .filter((a) => !APPS[a].inDock)
@@ -20,7 +22,7 @@ export function Dock({ mobile, onSwitcher }: { mobile: boolean; onSwitcher: () =
   return (
     <nav className={`${styles.dock} ${mobile ? styles.mobile : ''}`} aria-label="Dock">
       <ul className={styles.list}>
-        {[...DOCK_APPS, ...extra].map((app) => {
+        {[...DOCK_APPS.filter((a) => appAvailable(a.id, hermesUrl)), ...extra].map((app) => {
           const mine = windows.filter((w) => w.app === app.id);
           const running = mine.length > 0;
           return (

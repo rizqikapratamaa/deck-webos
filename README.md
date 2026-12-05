@@ -58,6 +58,7 @@ Details are in [docs/TESTING.md](docs/TESTING.md).
 | [docs/SECURITY.md](docs/SECURITY.md) | Threat model, controls, residual risks, incident checklist |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md)   | Day-to-day operations and troubleshooting                  |
 | [docs/TESTING.md](docs/TESTING.md)   | Test layers and how to run them                            |
+| [docs/HERMES.md](docs/HERMES.md)     | Optional Hermes Agent window: setup and trade-offs         |
 | [docs/LICENSES.md](docs/LICENSES.md) | Third-party licences (generated)                           |
 | [AGENTS.md](AGENTS.md)               | Rules for contributors and coding agents                   |
 

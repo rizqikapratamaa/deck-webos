@@ -19,11 +19,19 @@ export function contentSecurityPolicy(cfg: Config): string {
     "font-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
+    // The Hermes window's only frame (ADR-0023); without it, default-src 'self' blocks frames.
+    ...(cfg.hermesUrl ? [`frame-src ${cfg.hermesUrl}`] : []),
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
   ].join('; ');
+}
+
+/** The Hermes frame may use the clipboard (copy buttons); every other feature stays Deck's only. */
+export function permissionsPolicy(cfg: Config): string {
+  const clip = cfg.hermesUrl ? `(self "${cfg.hermesUrl}")` : '(self)';
+  return PERMISSIONS_POLICY.replace(/clipboard-(read|write)=\(self\)/g, `clipboard-$1=${clip}`);
 }
 
 export const PERMISSIONS_POLICY = [
@@ -53,12 +61,13 @@ export const PERMISSIONS_POLICY = [
 
 export function securityHeaders(cfg: Config) {
   const csp = contentSecurityPolicy(cfg);
+  const permissions = permissionsPolicy(cfg);
   return (req: FastifyRequest, reply: FastifyReply) => {
     reply.header('Content-Security-Policy', csp);
     reply.header('Strict-Transport-Security', 'max-age=63072000; includeSubDomains');
     reply.header('X-Content-Type-Options', 'nosniff');
     reply.header('Referrer-Policy', 'no-referrer');
-    reply.header('Permissions-Policy', PERMISSIONS_POLICY);
+    reply.header('Permissions-Policy', permissions);
     reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
     reply.header('X-Frame-Options', 'DENY');

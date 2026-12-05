@@ -79,6 +79,9 @@ const EnvSchema = z.object({
   AUDIT_RETENTION_DAYS: int(180, 1),
   THUMB_CACHE_MB: int(500, 1),
 
+  /** Origin of the Hermes Agent Webapp framed by the Hermes window (ADR-0023); empty = no Hermes app. */
+  HERMES_URL: z.string().trim().default(''),
+
   DEV_AUTH: z.string().optional(),
 });
 
@@ -118,6 +121,8 @@ export interface Config {
   allowedUsers: string[];
   auditRetentionDays: number;
   thumbCacheBytes: number;
+  /** Origin the Hermes window frames (ADR-0023), or null when the app is off. */
+  hermesUrl: string | null;
   /** Username asserted in place of the proxy (development only). */
   devAuth: string | null;
 }
@@ -172,6 +177,20 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   for (const r of [...e.FS_ROOTS, ...e.SAFE_WRITE_ROOTS, e.TRASH_DIR]) {
     if (!rootSpec(r)) issues.push(`path "${r}" must be absolute or start with ~/`);
   }
+  let hermesUrl: string | null = null;
+  if (e.HERMES_URL) {
+    try {
+      const u = new URL(e.HERMES_URL);
+      if (u.pathname !== '/' || u.search || u.hash || u.username || u.password)
+        issues.push('HERMES_URL must be a bare origin such as https://hermes.example.com');
+      else if (u.protocol !== 'https:' && (e.NODE_ENV === 'production' || u.protocol !== 'http:'))
+        issues.push('HERMES_URL must use https');
+      else if (u.origin === origin.origin) issues.push("HERMES_URL must not be Deck's own origin");
+      else hermesUrl = u.origin;
+    } catch {
+      issues.push('HERMES_URL is not a URL');
+    }
+  }
   if (issues.length) throw new ConfigError(issues);
 
   return {
@@ -208,6 +227,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     allowedUsers: e.ALLOWED_USERS,
     auditRetentionDays: e.AUDIT_RETENTION_DAYS,
     thumbCacheBytes: e.THUMB_CACHE_MB * MiB,
+    hermesUrl,
     devAuth,
   };
 }
@@ -263,6 +283,7 @@ export function publicView(cfg: Config): Record<string, unknown> {
     ALLOWED_USERS: cfg.allowedUsers,
     AUDIT_RETENTION_DAYS: cfg.auditRetentionDays,
     THUMB_CACHE_MB: cfg.thumbCacheBytes / MiB,
+    HERMES_URL: cfg.hermesUrl ?? '(unset)',
     DEV_AUTH: cfg.devAuth ? '(set: development only)' : '(unset)',
   };
 }

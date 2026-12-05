@@ -1,6 +1,7 @@
 import { lazy } from 'react';
 import {
   Activity,
+  Bot,
   FileText,
   Film,
   FolderOpen,
@@ -114,7 +115,22 @@ export const APPS: Record<AppId, AppDef> = {
     inDock: true,
     description: 'Snake, Sudoku, Bounce and Blockfall',
   },
+  hermes: {
+    id: 'hermes',
+    title: 'Hermes',
+    icon: Bot,
+    component: lazy(() => import('./hermes/HermesApp')),
+    singleton: true,
+    size: { w: 1000, h: 680 },
+    min: { w: 360, h: 300 },
+    inDock: true,
+    description: 'Hermes Agent workspace',
+  },
 };
+
+/** Hermes shows only when the server has HERMES_URL (ADR-0023). */
+export const appAvailable = (id: AppId, hermesUrl: string | null | undefined) =>
+  id !== 'hermes' || Boolean(hermesUrl);
 
 export const DOCK_APPS = (Object.values(APPS) as AppDef[]).filter((a) => a.inDock);
 

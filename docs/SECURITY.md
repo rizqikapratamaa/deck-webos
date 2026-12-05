@@ -63,6 +63,7 @@ These are accepted, not solved. Read them before relying on Deck.
 7. **Image decoding on the server.** Thumbnails decode untrusted images with libvips through sharp. Limits reduce the impact; a decoder bug could still crash or compromise the container.
 8. **Single password factor inside Deck.** Deck's own layer is one password; the second factor lives in Authelia. If Authelia is misconfigured with a `bypass` rule, Deck's password is the only barrier.
 9. **`'unsafe-inline'` styles.** The CSP allows inline styles because xterm.js injects `<style>` elements. Scripts stay strict, but CSS injection is not blocked by the CSP.
+10. **The Hermes window is guarded by Hermes, not by Deck.** When `HERMES_URL` is set, Deck frames Hermes Agent, which acts on the host as `qika` (root-equivalent). It is protected by Authelia two-factor and Hermes's own password only: Deck's password, sudo mode, idle lock and audit log do not apply to it, and locking Deck does not sign out of Hermes ([ADR-0023](adr/0023-hermes-window.md)).
 
 ## Incident checklist
 

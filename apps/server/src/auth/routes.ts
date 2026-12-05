@@ -71,6 +71,7 @@ export function authRoutes(s: Services): FastifyPluginAsync {
         maxUploadBytes: cfg.maxUploadBytes,
         maxEditBytes: cfg.maxEditBytes,
         settings: readSettings(s.db),
+        hermesUrl: sess ? cfg.hermesUrl : null,
       };
     });
 
