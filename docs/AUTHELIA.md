@@ -31,29 +31,47 @@ Passing Authelia never unlocks Deck by itself; the Deck password is always requi
 deck.itsqika.com {
 	tls /etc/caddy/certs/itsqika.com.pem /etc/caddy/certs/itsqika.com.key
 
-	request_header -Remote-User
-	request_header -Remote-Groups
-	request_header -Remote-Email
-	request_header -Remote-Name
-
-	forward_auth authelia:9091 {
-		uri /api/authz/forward-auth
-		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+	# Uploads stream through; keep request size bounded by Deck's MAX_UPLOAD_BYTES.
+	request_body {
+		max_size 21GB
 	}
 
-	reverse_proxy deck-app:3000 {
-		header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
-		header_up X-Forwarded-For {client_ip}
-		flush_interval -1
-		transport http {
-			read_timeout 0
-			write_timeout 0
+	# route keeps this order. Caddy's default order would run request_header after
+	# forward_auth and delete the identity Authelia just set (403 no-user).
+	route {
+		# Identity headers only ever come from Authelia's answer, never from the client.
+		request_header -Remote-User
+		request_header -Remote-Groups
+		request_header -Remote-Email
+		request_header -Remote-Name
+
+		forward_auth authelia:9091 {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
 		}
+
+		reverse_proxy deck-app:3000 {
+			# Setting replaces any client-sent copy. No `-X-Deck-Proxy-Secret` line: Caddy runs
+			# header deletions after sets, so it would drop the real secret (403 bad-secret).
+			header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
+			header_up X-Forwarded-For {client_ip}
+			# Terminal and monitor WebSockets stay open; uploads and downloads can be long.
+			flush_interval -1
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
+		}
+	}
+
+	header {
+		-Server
 	}
 }
 ```
 
 - The `request_header -Remote-*` lines drop any identity header a client sends, so only Authelia's answer can set one.
+- `route { }` keeps the handlers in the written order. Without it, Caddy's default directive order runs `request_header` after `forward_auth`, which deletes the identity Authelia just set, and Deck answers 403 (`no-user`).
 - `header_up X-Deck-Proxy-Secret …` sets the header, replacing any copy the client sent. Do not add a `header_up -X-Deck-Proxy-Secret` line: Caddy applies deletions after sets, so it would remove the real secret and every request would get 403 (`bad-secret`).
 - `uri /api/authz/forward-auth` is the forward-auth endpoint of Authelia 4.38 and later. If the infra repo runs an older Authelia, use `/api/verify?rd=https://auth.itsqika.com/` instead.
 - `authelia:9091` is the Authelia container's name and port on the `web` network. Adjust it if the infra repo names it differently.

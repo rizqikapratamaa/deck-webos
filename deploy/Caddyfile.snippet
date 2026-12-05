@@ -20,27 +20,31 @@ deck.itsqika.com {
 		max_size 21GB
 	}
 
-	# Identity headers only ever come from Authelia's answer, never from the client.
-	request_header -Remote-User
-	request_header -Remote-Groups
-	request_header -Remote-Email
-	request_header -Remote-Name
+	# route keeps this order. Caddy's default order would run request_header after
+	# forward_auth and delete the identity Authelia just set (403 no-user).
+	route {
+		# Identity headers only ever come from Authelia's answer, never from the client.
+		request_header -Remote-User
+		request_header -Remote-Groups
+		request_header -Remote-Email
+		request_header -Remote-Name
 
-	forward_auth authelia:9091 {
-		uri /api/authz/forward-auth
-		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
-	}
+		forward_auth authelia:9091 {
+			uri /api/authz/forward-auth
+			copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+		}
 
-	reverse_proxy deck-app:3000 {
-		# Setting replaces any client-sent copy. No `-X-Deck-Proxy-Secret` line: Caddy runs
-		# header deletions after sets, so it would drop the real secret (403 bad-secret).
-		header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
-		header_up X-Forwarded-For {client_ip}
-		# Terminal and monitor WebSockets stay open; uploads and downloads can be long.
-		flush_interval -1
-		transport http {
-			read_timeout 0
-			write_timeout 0
+		reverse_proxy deck-app:3000 {
+			# Setting replaces any client-sent copy. No `-X-Deck-Proxy-Secret` line: Caddy runs
+			# header deletions after sets, so it would drop the real secret (403 bad-secret).
+			header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
+			header_up X-Forwarded-For {client_ip}
+			# Terminal and monitor WebSockets stay open; uploads and downloads can be long.
+			flush_interval -1
+			transport http {
+				read_timeout 0
+				write_timeout 0
+			}
 		}
 	}
 
