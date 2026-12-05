@@ -38,6 +38,14 @@ Run these as `qika` on the server.
 
    Check it: `hermes webapp --status`, and `curl -sI http://172.19.0.1:9120/` should answer.
 
+   The host firewall must let Caddy's network reach that port (UFW blocks it by default; port 22 for Deck is already open):
+
+   ```sh
+   sudo ufw allow from 172.19.0.0/16 to 172.19.0.1 port 9120 proto tcp comment 'Hermes Webapp via Caddy'
+   ```
+
+   Check it: `docker exec caddy nc -zv 172.19.0.1 9120` reports `open`.
+
 5. Proxy and two-factor (homeserver-infra repository):
    - `proxy/Caddyfile` has the `hermes.itsqika.com` block. It runs `forward_auth` to Authelia, `reverse_proxy 172.19.0.1:9120`, and adds `frame-ancestors 'self' https://deck.itsqika.com`.
    - Authelia has a `two_factor` rule for `hermes.itsqika.com`.

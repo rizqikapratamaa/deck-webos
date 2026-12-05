@@ -28,7 +28,7 @@ Deviation from brief: the owner asked for a feature outside section 2.1 on 2026-
 4. **Frame limits.** `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"`: Hermes cannot navigate Deck's page. `referrerpolicy="no-referrer"`. `allow="clipboard-read; clipboard-write"` only.
 5. **Deck's headers.** CSP gains `frame-src <HERMES_URL>` and nothing else; `frame-ancestors 'none'` stays, so Deck itself is still never framed. Permissions-Policy delegates clipboard read and write to that origin; every other feature stays `self` or off (Hermes's microphone input does not work inside Deck).
 6. **Hermes's headers.** Caddy adds `Content-Security-Policy: frame-ancestors 'self' https://deck.itsqika.com` to Hermes's responses. It combines with Hermes's own policies: Hermes's one-use sign-in pages keep `frame-ancestors 'none'`.
-7. **Network.** Hermes binds the Webapp to `172.19.0.1:9120`, the host side of the Docker network `web`, so only the host and containers on `web` reach it; anything there that skips Caddy still meets Hermes's sign-in. Setup steps: `docs/HERMES.md`.
+7. **Network.** Hermes binds the Webapp to `172.19.0.1:9120`, the host side of the Docker network `web`, and a UFW rule lets only that subnet (`172.19.0.0/16`) reach port 9120, so only the host and containers on `web` reach it; anything there that skips Caddy still meets Hermes's sign-in. Setup steps: `docs/HERMES.md`.
 
 ## Alternatives
 
