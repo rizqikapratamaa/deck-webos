@@ -1,5 +1,5 @@
 import type { Stats } from 'ssh2';
-import type { SFTPWrapper } from 'ssh2';
+import type { OpenMode, SFTPWrapper } from 'ssh2';
 
 /**
  * Promise wrappers over ssh2's callback SFTP API, plus error mapping (ADR-0003, ADR-0006).
@@ -39,7 +39,7 @@ export interface Sftp {
   realpath(p: string): Promise<string>;
   lstat(p: string): Promise<Stats>;
   stat(p: string): Promise<Stats>;
-  readdir(p: string): Promise<{ filename: string; attrs: Stats }[]>;
+  readdir(p: string): Promise<{ filename: string; longname: string; attrs: Stats }[]>;
   readlink(p: string): Promise<string>;
   mkdir(p: string, mode?: number): Promise<void>;
   rmdir(p: string): Promise<void>;
@@ -50,7 +50,7 @@ export interface Sftp {
   symlink(target: string, linkPath: string): Promise<void>;
   chmod(p: string, mode: number): Promise<void>;
   chown(p: string, uid: number, gid: number): Promise<void>;
-  open(p: string, flags: string, mode?: number): Promise<Buffer>;
+  open(p: string, flags: OpenMode, mode?: number): Promise<Buffer>;
   close(h: Buffer): Promise<void>;
   write(h: Buffer, data: Buffer, position: number): Promise<void>;
   read(h: Buffer, len: number, position: number): Promise<Buffer>;
@@ -71,8 +71,10 @@ export function wrapSftp(s: SFTPWrapper): Sftp {
     lstat: (p) => cb((d) => s.lstat(p, d)),
     stat: (p) => cb((d) => s.stat(p, d)),
     readdir: (p) =>
-      cb<{ filename: string; attrs: Stats }[]>((d) =>
-        s.readdir(p, (err, list) => d(err, list?.map((e) => ({ filename: e.filename, attrs: e.attrs })))),
+      cb<{ filename: string; longname: string; attrs: Stats }[]>((d) =>
+        s.readdir(p, (err, list) =>
+          d(err, list?.map((e) => ({ filename: e.filename, longname: e.longname, attrs: e.attrs }))),
+        ),
       ),
     readlink: (p) => cb((d) => s.readlink(p, d)),
     mkdir: (p, mode) => cb((d) => (mode === undefined ? s.mkdir(p, d) : s.mkdir(p, { mode }, d))),
