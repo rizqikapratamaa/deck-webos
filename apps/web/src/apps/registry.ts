@@ -1,0 +1,125 @@
+import { lazy } from 'react';
+import {
+  Activity,
+  FileText,
+  Film,
+  FolderOpen,
+  Image,
+  ScrollText,
+  Settings,
+  SquareTerminal,
+} from 'lucide-react';
+import type { AppId } from '../wm/reducer';
+import type { AppDef } from './types';
+
+/** All apps; components are code-split and loaded on first open. */
+export const APPS: Record<AppId, AppDef> = {
+  files: {
+    id: 'files',
+    title: 'Files',
+    icon: FolderOpen,
+    component: lazy(() => import('./files/FilesApp')),
+    singleton: false,
+    size: { w: 900, h: 580 },
+    min: { w: 360, h: 260 },
+    inDock: true,
+    description: 'Browse, upload and manage files',
+  },
+  terminal: {
+    id: 'terminal',
+    title: 'Terminal',
+    icon: SquareTerminal,
+    component: lazy(() => import('./terminal/TerminalApp')),
+    singleton: false,
+    size: { w: 820, h: 520 },
+    min: { w: 360, h: 220 },
+    inDock: true,
+    description: 'Shell sessions that survive disconnects',
+  },
+  monitor: {
+    id: 'monitor',
+    title: 'System Monitor',
+    icon: Activity,
+    component: lazy(() => import('./monitor/MonitorApp')),
+    singleton: true,
+    size: { w: 860, h: 600 },
+    min: { w: 360, h: 300 },
+    inDock: true,
+    description: 'CPU, memory, disks, network and processes',
+  },
+  editor: {
+    id: 'editor',
+    title: 'Text Editor',
+    icon: FileText,
+    component: lazy(() => import('./editor/EditorApp')),
+    singleton: true,
+    size: { w: 860, h: 600 },
+    min: { w: 360, h: 260 },
+    inDock: true,
+    description: 'Edit text and code files',
+  },
+  viewer: {
+    id: 'viewer',
+    title: 'Image Viewer',
+    icon: Image,
+    component: lazy(() => import('./viewer/ViewerApp')),
+    singleton: true,
+    size: { w: 900, h: 640 },
+    min: { w: 320, h: 260 },
+    inDock: false,
+    description: 'View images',
+  },
+  media: {
+    id: 'media',
+    title: 'Media Player',
+    icon: Film,
+    component: lazy(() => import('./media/MediaApp')),
+    singleton: false,
+    size: { w: 760, h: 480 },
+    min: { w: 320, h: 200 },
+    inDock: false,
+    description: 'Play audio and video',
+  },
+  audit: {
+    id: 'audit',
+    title: 'Audit Log',
+    icon: ScrollText,
+    component: lazy(() => import('./audit/AuditApp')),
+    singleton: true,
+    size: { w: 980, h: 600 },
+    min: { w: 360, h: 300 },
+    inDock: true,
+    description: 'Security events and chain verification',
+  },
+  settings: {
+    id: 'settings',
+    title: 'Settings',
+    icon: Settings,
+    component: lazy(() => import('./settings/SettingsApp')),
+    singleton: true,
+    size: { w: 640, h: 560 },
+    min: { w: 320, h: 300 },
+    inDock: true,
+    description: 'Theme, wallpaper, session',
+  },
+};
+
+export const DOCK_APPS = (Object.values(APPS) as AppDef[]).filter((a) => a.inDock);
+
+/** Opens an app window (singletons focus their existing window). */
+export function appOpenArgs(
+  id: AppId,
+  props?: Record<string, unknown>,
+  title?: string,
+  key?: string,
+) {
+  const def = APPS[id];
+  return {
+    app: id,
+    title: title ?? def.title,
+    props,
+    key: key ?? (def.singleton ? id : null),
+    size: def.size,
+    min: def.min,
+  };
+}

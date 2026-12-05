@@ -1,0 +1,65 @@
+.desktop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+.area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  /* Windows stop above the floating dock. */
+  margin-bottom: calc(var(--dock-h) + var(--s-3));
+}
+.mobile .area {
+  margin-bottom: 0;
+}
+.mobile .area {
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+.switcher {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: calc(var(--s-4) + env(safe-area-inset-top)) calc(var(--s-4) + env(safe-area-inset-right))
+    calc(var(--s-4) + env(safe-area-inset-bottom)) calc(var(--s-4) + env(safe-area-inset-left));
+  overflow: auto;
+  background: var(--c-bg);
+}
+.switcherHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cards {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1);
+  background: var(--c-surface-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+}
+.cardMain {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: 0 var(--s-2);
+  border: 0;
+  background: none;
+  text-align: left;
+}

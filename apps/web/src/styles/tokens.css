@@ -1,0 +1,182 @@
+/*
+ * Design tokens (ADR-0012). Every component uses these variables; no raw colours,
+ * spacings, radii, shadows, durations or z-indices elsewhere.
+ * Dark is the default. Light applies with prefers-color-scheme (theme "system") or
+ * data-theme="light". The explicit choice is applied by JS after load (no inline script,
+ * ADR-0013), so at most one frame shows the system theme.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Neutral surfaces: cool graphite. */
+  --c-bg: #0e1114;
+  --c-wallpaper-a: #10161b;
+  --c-wallpaper-b: #182128;
+  --c-wallpaper-line: rgba(140, 170, 180, 0.07);
+  --c-surface-1: #161b20;
+  --c-surface-2: #1d232a;
+  --c-surface-3: #262e36;
+  --c-surface-glass: rgba(22, 27, 32, 0.86);
+  --c-border: #2e3740;
+  --c-border-strong: #3d4853;
+  --c-text: #e6ebef;
+  --c-text-muted: #9aa6b1;
+  --c-text-faint: #6c7884;
+
+  /* One accent: signal teal. AA on both themes (≥ 4.5:1 for text, ≥ 3:1 for UI). */
+  --c-accent: #4fd1c5;
+  --c-accent-hover: #6ddcd2;
+  --c-accent-text: #062321;
+  --c-accent-weak: rgba(79, 209, 197, 0.14);
+  --c-accent-fg: #6ddcd2;
+  --c-focus: #8ae8df;
+
+  --c-danger: #ff7a70;
+  --c-danger-weak: rgba(255, 122, 112, 0.14);
+  --c-warn: #f2c14e;
+  --c-warn-weak: rgba(242, 193, 78, 0.14);
+  --c-ok: #6fd08c;
+  --c-selection: rgba(79, 209, 197, 0.22);
+  --c-scrim: rgba(4, 6, 8, 0.6);
+
+  /* Spacing: 4 px base. */
+  --s-0: 0;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 6px 18px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 18px 48px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4);
+
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --lh: 1.45;
+
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Layout */
+  --menubar-h: 32px;
+  --dock-h: 64px;
+  --titlebar-h: 34px;
+  --touch: 44px;
+  --control-h: 28px;
+
+  /* z-index layers. Windows use --z-window + their own z order. */
+  --z-wallpaper: 0;
+  --z-window: 10;
+  --z-snap-preview: 900;
+  --z-dock: 1000;
+  --z-menubar: 1100;
+  --z-touch-overlay: 1500;
+  --z-hud: 1600;
+  --z-popover: 2000;
+  --z-dialog: 3000;
+  --z-toast: 4000;
+  --z-lock: 5000;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --c-bg: #eef1f3;
+    --c-wallpaper-a: #e5eaee;
+    --c-wallpaper-b: #d6dee4;
+    --c-wallpaper-line: rgba(30, 60, 70, 0.07);
+    --c-surface-1: #ffffff;
+    --c-surface-2: #f4f6f8;
+    --c-surface-3: #e8ecef;
+    --c-surface-glass: rgba(255, 255, 255, 0.9);
+    --c-border: #d5dce1;
+    --c-border-strong: #b9c3ca;
+    --c-text: #151a1e;
+    --c-text-muted: #505c66;
+    --c-text-faint: #75818b;
+    --c-accent: #0f766e;
+    --c-accent-hover: #0d655e;
+    --c-accent-text: #ffffff;
+    --c-accent-weak: rgba(15, 118, 110, 0.1);
+    --c-accent-fg: #0f766e;
+    --c-focus: #0f766e;
+    --c-danger: #c2362b;
+    --c-danger-weak: rgba(194, 54, 43, 0.1);
+    --c-warn: #8a5a00;
+    --c-warn-weak: rgba(176, 122, 0, 0.12);
+    --c-ok: #1d7a3a;
+    --c-selection: rgba(15, 118, 110, 0.16);
+    --c-scrim: rgba(20, 30, 36, 0.35);
+    --shadow-1: 0 1px 2px rgba(20, 30, 40, 0.12);
+    --shadow-2: 0 6px 18px rgba(20, 30, 40, 0.12), 0 1px 3px rgba(20, 30, 40, 0.1);
+    --shadow-3: 0 18px 48px rgba(20, 30, 40, 0.18), 0 2px 6px rgba(20, 30, 40, 0.1);
+  }
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #eef1f3;
+  --c-wallpaper-a: #e5eaee;
+  --c-wallpaper-b: #d6dee4;
+  --c-wallpaper-line: rgba(30, 60, 70, 0.07);
+  --c-surface-1: #ffffff;
+  --c-surface-2: #f4f6f8;
+  --c-surface-3: #e8ecef;
+  --c-surface-glass: rgba(255, 255, 255, 0.9);
+  --c-border: #d5dce1;
+  --c-border-strong: #b9c3ca;
+  --c-text: #151a1e;
+  --c-text-muted: #505c66;
+  --c-text-faint: #75818b;
+  --c-accent: #0f766e;
+  --c-accent-hover: #0d655e;
+  --c-accent-text: #ffffff;
+  --c-accent-weak: rgba(15, 118, 110, 0.1);
+  --c-accent-fg: #0f766e;
+  --c-focus: #0f766e;
+  --c-danger: #c2362b;
+  --c-danger-weak: rgba(194, 54, 43, 0.1);
+  --c-warn: #8a5a00;
+  --c-warn-weak: rgba(176, 122, 0, 0.12);
+  --c-ok: #1d7a3a;
+  --c-selection: rgba(15, 118, 110, 0.16);
+  --c-scrim: rgba(20, 30, 36, 0.35);
+  --shadow-1: 0 1px 2px rgba(20, 30, 40, 0.12);
+  --shadow-2: 0 6px 18px rgba(20, 30, 40, 0.12), 0 1px 3px rgba(20, 30, 40, 0.1);
+  --shadow-3: 0 18px 48px rgba(20, 30, 40, 0.18), 0 2px 6px rgba(20, 30, 40, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --menubar-h: 44px;
+    --dock-h: 60px;
+    --titlebar-h: 44px;
+    --control-h: 40px;
+    --text-md: 15px;
+  }
+}

@@ -1,0 +1,33 @@
+.region {
+  position: fixed;
+  right: var(--s-4);
+  bottom: calc(var(--dock-h) + var(--s-4) + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: grid;
+  gap: var(--s-2);
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+  background: var(--c-surface-1);
+  border: 1px solid var(--c-border);
+  border-left: 3px solid var(--c-accent);
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-2);
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+}
+.ok {
+  border-left-color: var(--c-ok);
+}
+.error {
+  border-left-color: var(--c-danger);
+}
+.info {
+  border-left-color: var(--c-accent);
+}

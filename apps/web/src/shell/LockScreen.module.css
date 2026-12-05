@@ -1,0 +1,50 @@
+.lock {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-lock);
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  padding-top: max(var(--s-4), env(safe-area-inset-top));
+  background: radial-gradient(ellipse at 50% 30%, var(--c-wallpaper-b), var(--c-bg) 70%);
+}
+.card {
+  display: grid;
+  gap: var(--s-4);
+  width: min(360px, 100%);
+  padding: var(--s-6);
+  background: var(--c-surface-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-4);
+  box-shadow: var(--shadow-3);
+}
+.brand {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  text-align: center;
+  color: var(--c-accent);
+}
+.brand p {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+.title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--c-text);
+}
+.error {
+  margin: 0;
+  color: var(--c-danger);
+  font-size: var(--text-sm);
+}
+.info {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: var(--c-warn-weak);
+  color: var(--c-text);
+  font-size: var(--text-sm);
+}
