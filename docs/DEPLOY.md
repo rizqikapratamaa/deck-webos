@@ -170,7 +170,25 @@ Expect `uid=1001`, `CapEff: 0000000000000000` and "Read-only file system".
 
 ## Updating
 
-From the repository, on the commit you want to deploy:
+### Automatically (normal path)
+
+Push to `main` on GitHub. The server deploys it by itself ([ADR-0022](adr/0022-continuous-deployment.md)):
+
+1. GitHub Actions runs `ci` (job `check`) and `e2e` on the commit.
+2. A cron job on the server (`~/infra/cd/run.sh`, every 2 minutes, from the homeserver-infra repository) sees the new commit and waits until both checks succeeded.
+3. It builds the new image while the old one runs, runs `config:check`, backs up the `deck-data` volume, restarts Deck and waits for the health check. If Deck does not come up healthy, it restores the backup and the previous version.
+
+Follow it with:
+
+```sh
+ssh personal-server 'tail -f ~/infra/logs/cd.log'
+```
+
+A push usually goes live 10–20 minutes later (the e2e run is the slow part). A commit whose checks fail is never deployed. Details, pausing and retrying: `cd/README.md` in the homeserver-infra repository.
+
+### By hand
+
+Use this when CD is paused or GitHub is unreachable. From the repository, on the commit you want to deploy:
 
 ```sh
 git archive --format=tar HEAD | ssh personal-server 'tar -x -C ~/code/personal/deck-webos'
@@ -184,7 +202,7 @@ ssh personal-server 'cd ~/infra/stacks/deck && docker compose up -d --build'
 
 During the restart, open terminals disconnect and reconnect by themselves; their tmux sessions keep running on the host. The SQLite data, including sessions and the audit log, lives in the `deck-data` volume and survives.
 
-If `deploy/docker-compose.yml` or `.env.example` changed, compare them with the stack copies (`diff`) and carry the changes over by hand.
+CD copies `deploy/docker-compose.yml` into the stack on every deploy. If `.env.example` gains a variable, add it to the stack's `.env` before pushing: otherwise `config:check` fails and CD keeps the old version. After a manual deploy, copy the compose file yourself.
 
 ## Rolling back
 

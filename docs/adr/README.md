@@ -49,6 +49,7 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 | [0019](0019-brand-fonts-and-icons.md)                    | Brand, fonts and icons (no third-party origins) | Accepted |
 | [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                    | Accepted |
 | [0021](0021-minigames.md)                                | Minigames app                                   | Accepted |
+| [0022](0022-continuous-deployment.md)                    | Pull-based continuous deployment                | Accepted |
 | [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel             | Proposed |
 | [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer            | Proposed |
 | [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                 | Proposed |
@@ -119,7 +120,7 @@ Before changing a file, read the ADRs listed for it. If a file matches several g
 | `deploy/Caddyfile.snippet`                                                                                              | 0004, 0016                   |
 | `deploy/docker-compose.dev.yml`                                                                                         | 0015, 0016                   |
 | `.env.example`                                                                                                          | 0016, 0003, 0004, 0005       |
-| `.github/workflows/**`                                                                                                  | 0015, 0017                   |
+| `.github/workflows/**`                                                                                                  | 0015, 0017, 0022             |
 | `.github/workflows/ci.yml`                                                                                              | 0016 (container smoke test)  |
 | `.github/dependabot.yml`                                                                                                | 0017                         |
 | `docs/SECURITY.md`                                                                                                      | 0002                         |

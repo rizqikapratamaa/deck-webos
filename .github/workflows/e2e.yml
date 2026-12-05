@@ -1,7 +1,10 @@
-# Browser end-to-end tests (ADR-0015): nightly and on demand.
+# Browser end-to-end tests (ADR-0015): on every push to main, nightly and on demand.
 name: e2e
 
 on:
+  # Every push to main: the server deploys a commit only after this run succeeds (ADR-0022).
+  push:
+    branches: [main]
   schedule:
     - cron: '17 3 * * *'
   workflow_dispatch:

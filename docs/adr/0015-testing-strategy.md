@@ -62,3 +62,4 @@ Deck's risky logic (path checks, quoting, auth, audit chain, parsers) must be pr
 - 2026-12-05: Accepted.
 - 2026-12-05: deviation from brief: E2E tests do not share one `storageState`; each test signs in on its own, because entering sudo mode rotates the session token. Sign-in uses `DEV_AUTH` (development mode) in place of Authelia plus the Deck password.
 - 2026-12-05: the iPhone project is iPhone SE (3rd gen) at 375×667, so the 375 px layout is tested directly; unit tests may also live in `apps/server/test/unit/`; CI order, the container smoke test, the fake host details and the dev stack (`scripts/dev.ts`) documented.
+- 2026-12-05: the `e2e` workflow also runs on every push to `main`; CD deploys a commit only after `check` and `e2e` succeed (ADR-0022).
