@@ -3,7 +3,7 @@
 //   npm run licenses        → writes docs/LICENSES.md from the production dependency tree
 //   npm run licenses:check  → exits 1 if a production package is outside the allowlist
 //                             and not a documented exception, or if docs/LICENSES.md is stale
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,8 +27,15 @@ const ALLOW = new Set([
 const EXCEPTIONS = [
   {
     match: /^@img\/sharp-libvips-/,
+    label: '@img/sharp-libvips-* (per platform)',
     licence: 'LGPL-3.0-or-later',
     why: 'libvips shared library loaded unmodified by sharp (thumbnails, ADR-0018); LGPL allows dynamic linking; source at github.com/lovell/sharp-libvips',
+  },
+  {
+    match: /^@img\/sharp-wasm32$/,
+    label: '@img/sharp-wasm32 (Linux installs it as an optional fallback)',
+    licence: 'Apache-2.0 AND LGPL-3.0-or-later AND MIT',
+    why: 'sharp built to WebAssembly with libvips inside; same LGPL terms as @img/sharp-libvips-*, not modified',
   },
   {
     match: /^(glob|minimatch|minipass|path-scurry|lru-cache|@isaacs\/[\w-]+)$/,
@@ -89,14 +96,35 @@ for (const dir of paths) {
   });
 }
 
-const list = [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
-const bad = list.filter((r) => !allowed(r.licence) && !r.exception);
+const all = [...rows.values()].sort((a, b) => a.name.localeCompare(b.name));
+const bad = all.filter((r) => !allowed(r.licence) && !r.exception);
 
-// Optional native packages differ by platform (@img/sharp-<os>-<arch>); keep them out of
-// the counts so the file is the same on every machine.
-const PLATFORM = /^(@img\/sharp-|@emnapi\/)/;
+// sharp's optional per-platform packages (@img/sharp-<os>-<arch>, -wasm32) and whatever only
+// they pull in differ by machine. They are licence-checked above but left out of the file,
+// so it is the same on every machine.
+const PLATFORM = /^@img\/sharp-/;
+const common = new Set();
+const walked = new Set();
+const npmJson = spawnSync('npm', ['ls', '--all', '--omit=dev', '--json'], {
+  cwd: ROOT,
+  encoding: 'utf8',
+  maxBuffer: 64 * 1024 * 1024,
+}).stdout;
+(function walk(deps) {
+  for (const [name, d] of Object.entries(deps ?? {})) {
+    const key = `${name}@${d.version}`;
+    // Extraneous: installed by npm on this platform but required by nothing we ship.
+    if (PLATFORM.test(name) || d.extraneous) continue;
+    common.add(key);
+    // Deduplicated entries come without their dependencies: walk each package's full entry once.
+    if (!d.dependencies || walked.has(key)) continue;
+    walked.add(key);
+    walk(d.dependencies);
+  }
+})(JSON.parse(npmJson).dependencies);
+const list = all.filter((r) => common.has(`${r.name}@${r.version}`));
 const counts = {};
-for (const r of list) if (!PLATFORM.test(r.name)) counts[r.licence] = (counts[r.licence] ?? 0) + 1;
+for (const r of list) counts[r.licence] = (counts[r.licence] ?? 0) + 1;
 
 const md = [
   '# Third-party licences',
@@ -116,10 +144,11 @@ const md = [
   ...list
     .filter((r) => r.exception)
     .map((r) => `| ${r.name}@${r.version} | ${r.licence} | ${r.exception.why} |`),
+  ...EXCEPTIONS.filter((x) => x.label).map((x) => `| ${x.label} | ${x.licence} | ${x.why} |`),
   '',
   '## Summary',
   '',
-  'Platform-specific `@img/sharp-*` binaries (Apache-2.0, and LGPL-3.0-or-later for libvips) are listed below but not counted.',
+  'Platform-specific `@img/sharp-*` packages and what only they pull in differ by machine: they are licence-checked but not listed or counted here (see Exceptions).',
   '',
   '| Licence | Packages |',
   '| --- | --- |',
@@ -135,12 +164,6 @@ const md = [
   '',
 ].join('\n');
 
-const stable = (s) =>
-  s
-    .split('\n')
-    .filter((l) => !/@img\/sharp-|@emnapi\//.test(l))
-    .join('\n');
-
 if (check) {
   let fail = false;
   for (const r of bad) {
@@ -148,7 +171,7 @@ if (check) {
     fail = true;
   }
   const current = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
-  if (stable(current) !== stable(md)) {
+  if (current !== md) {
     console.error('docs/LICENSES.md is stale: run `npm run licenses` and commit it');
     fail = true;
   }

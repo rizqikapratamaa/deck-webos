@@ -12,7 +12,6 @@ Inter and JetBrains Mono are self-hosted from `@fontsource/*` under the SIL Open
 
 | Package | Licence | Why accepted |
 | --- | --- | --- |
-| @img/sharp-libvips-darwin-arm64@1.3.5 | LGPL-3.0-or-later | libvips shared library loaded unmodified by sharp (thumbnails, ADR-0018); LGPL allows dynamic linking; source at github.com/lovell/sharp-libvips |
 | @isaacs/nonrecursive-glob-match@1.1.0 | BlueOak-1.0.0 | permissive, OSI-approved; pulled in by @fastify/static |
 | glob@14.0.7 | BlueOak-1.0.0 | permissive, OSI-approved; pulled in by @fastify/static |
 | lru-cache@11.5.4 | BlueOak-1.0.0 | permissive, OSI-approved; pulled in by @fastify/static |
@@ -20,10 +19,12 @@ Inter and JetBrains Mono are self-hosted from `@fontsource/*` under the SIL Open
 | minipass@7.1.3 | BlueOak-1.0.0 | permissive, OSI-approved; pulled in by @fastify/static |
 | path-scurry@3.0.3 | BlueOak-1.0.0 | permissive, OSI-approved; pulled in by @fastify/static |
 | tweetnacl@0.14.5 | Unlicense | public-domain dedication; pulled in by ssh2 via bcrypt-pbkdf |
+| @img/sharp-libvips-* (per platform) | LGPL-3.0-or-later | libvips shared library loaded unmodified by sharp (thumbnails, ADR-0018); LGPL allows dynamic linking; source at github.com/lovell/sharp-libvips |
+| @img/sharp-wasm32 (Linux installs it as an optional fallback) | Apache-2.0 AND LGPL-3.0-or-later AND MIT | sharp built to WebAssembly with libvips inside; same LGPL terms as @img/sharp-libvips-*, not modified |
 
 ## Summary
 
-Platform-specific `@img/sharp-*` binaries (Apache-2.0, and LGPL-3.0-or-later for libvips) are listed below but not counted.
+Platform-specific `@img/sharp-*` packages and what only they pull in differ by machine: they are licence-checked but not listed or counted here (see Exceptions).
 
 | Licence | Packages |
 | --- | --- |
@@ -75,8 +76,6 @@ Platform-specific `@img/sharp-*` binaries (Apache-2.0, and LGPL-3.0-or-later for
 | @fontsource/inter | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files |
 | @fontsource/jetbrains-mono | 5.3.0 | OFL-1.1 | https://github.com/fontsource/font-files |
 | @img/colour | 1.1.0 | MIT | https://github.com/lovell/colour |
-| @img/sharp-darwin-arm64 | 0.35.6 | Apache-2.0 | https://github.com/lovell/sharp |
-| @img/sharp-libvips-darwin-arm64 | 1.3.5 | LGPL-3.0-or-later | https://github.com/lovell/sharp-libvips |
 | @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 |  |
 | @lezer/common | 1.5.7 | MIT | https://code.haverbeke.berlin/lezer/common |
 | @lezer/css | 1.3.9 | MIT | https://code.haverbeke.berlin/lezer/css |

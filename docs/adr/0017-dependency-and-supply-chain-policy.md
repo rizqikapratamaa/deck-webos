@@ -85,3 +85,4 @@ Dev-only packages (for example `lightningcss` MPL-2.0, `caniuse-lite` CC-BY-4.0)
 - 2026-12-05: deviation from brief: `@xterm/addon-unicode11` added (not named in brief).
 - 2026-12-05: deviation from brief: licence exceptions for `@img/sharp-libvips-*` (LGPL-3.0-or-later), the BlueOak-1.0.0 glob family and `tweetnacl` (Unlicense); the gate covers production dependencies only.
 - 2026-12-05: register completed with `pino` (server runtime) and `ws` (server dev dependency, integration tests), both already in `apps/server/package.json`.
+- 2026-12-05: exception for `@img/sharp-wasm32` (Apache-2.0 AND LGPL-3.0-or-later AND MIT): npm installs it on Linux as sharp's WebAssembly fallback; same libvips LGPL terms as `@img/sharp-libvips-*`. `docs/LICENSES.md` now leaves out per-platform sharp packages and extraneous installs, so it is the same on macOS and Linux (CI failed on Linux before).
