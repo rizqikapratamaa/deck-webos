@@ -33,7 +33,7 @@ const MiB = 1024 ** 2;
 const EnvSchema = z.object({
   NODE_ENV: z.enum(['production', 'development', 'test']).default('production'),
   HOST: z.string().default('0.0.0.0'),
-  PORT: int(3000, 1, 65535),
+  PORT: int(3000, 0, 65535),
   ORIGIN: z.string().url().default('https://deck.itsqika.com'),
   DATA_DIR: z.string().default('/data'),
   STATIC_DIR: z.string().optional(),

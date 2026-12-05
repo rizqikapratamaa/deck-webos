@@ -1,0 +1,15 @@
+# Test stack (ADR-0015). Keys under ../.deck-test/keys are generated per run by e2e/stack.ts.
+name: deck-test
+services:
+  fakehost:
+    build: ./fakehost
+    ports:
+      - '127.0.0.1:${DECK_FAKEHOST_PORT:-2222}:22'
+    volumes:
+      - ../.deck-test/keys:/keys:ro
+      - ../test-fixtures/images:/fixtures/images:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 22']
+      interval: 1s
+      timeout: 2s
+      retries: 30

@@ -1,5 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { WebSocket } from 'ws';
+import type { ClientChannel } from 'ssh2';
 import { zTermCreateBody, zTermId, type TermClientControl, type TermServerControl } from '@deck/shared';
 import { auditReq, requireSession, requireSudo, type Services } from '../http/app.js';
 import { HttpError } from '../http/errors.js';
@@ -54,44 +55,18 @@ export function termRoutes(s: Services): FastifyPluginAsync {
       s.sockets.add(sess.id, socket);
       const cols = clamp(Number(q.cols) || 80, 10, 500);
       const rows = clamp(Number(q.rows) || 24, 5, 200);
-      let ch;
-      try {
-        ch = await g.attach(id, cols, rows);
-      } catch (err) {
-        req.log.warn({ msg: (err as Error).message }, 'terminal attach failed');
-        send({ t: 'exit', reason: 'Could not start the terminal on the server' });
-        socket.close(1011, 'attach failed');
-        return;
-      }
-      auditReq(s, req, { action: 'terminal.attach', target: id });
-      send({ t: 'ready', persistent: g.tmuxAvailable });
-      if (!g.tmuxAvailable) send({ t: 'notice', message: 'tmux is not installed on the server: this session will not persist.' });
 
+      // Register listeners before any await so early input is queued, not lost.
+      let ch: ClientChannel | null = null;
+      let closed = false;
+      const early: { data: Buffer; isBinary: boolean }[] = [];
       const input = new TokenBucket(1024 * 1024, 256 * 1024, s.now);
-      let paused = false;
-      const resumeTimer = setInterval(() => {
-        if (paused && socket.bufferedAmount < LOW_WATER) {
-          paused = false;
-          ch.resume();
-        }
-      }, 50);
-
-      ch.on('data', (d: Buffer) => {
-        if (socket.readyState !== socket.OPEN) return;
-        socket.send(d, { binary: true });
-        if (!paused && socket.bufferedAmount > HIGH_WATER) {
-          paused = true;
-          ch.pause();
-        }
-      });
-      ch.stderr?.on('data', (d: Buffer) => socket.readyState === socket.OPEN && socket.send(d, { binary: true }));
-      ch.on('close', () => {
-        send({ t: 'exit', reason: 'The session ended' });
-        socket.close(1000, 'ended');
-      });
-
       let noticed = false;
-      socket.on('message', (data: Buffer, isBinary: boolean) => {
+      const handle = (data: Buffer, isBinary: boolean) => {
+        if (!ch) {
+          if (early.length < 256) early.push({ data, isBinary });
+          return;
+        }
         if (isBinary) {
           if (!input.take('in', data.length)) {
             if (!noticed) send({ t: 'notice', message: 'Input rate limit exceeded; some input was dropped.' });
@@ -112,13 +87,58 @@ export function termRoutes(s: Services): FastifyPluginAsync {
         }
         if (msg.t === 'resize') ch.setWindow(clamp(msg.rows, 5, 200), clamp(msg.cols, 10, 500), 0, 0);
         else if (msg.t === 'ping') send({ t: 'pong' });
+      };
+      socket.on('message', handle);
+      let resumeTimer: NodeJS.Timeout | undefined;
+      socket.on('close', () => {
+        closed = true;
+        clearInterval(resumeTimer);
+        if (ch) {
+          ch.close(); // detaches the tmux client; the session keeps running
+          auditReq(s, req, { action: 'terminal.detach', target: id });
+        }
       });
 
-      socket.on('close', () => {
-        clearInterval(resumeTimer);
-        ch.close(); // detaches the tmux client; the session keeps running
-        auditReq(s, req, { action: 'terminal.detach', target: id });
+      let channel: ClientChannel;
+      try {
+        channel = await g.attach(id, cols, rows);
+      } catch (err) {
+        req.log.warn({ msg: (err as Error).message }, 'terminal attach failed');
+        send({ t: 'exit', reason: 'Could not start the terminal on the server' });
+        socket.close(1011, 'attach failed');
+        return;
+      }
+      if (closed) {
+        channel.close();
+        return;
+      }
+      ch = channel;
+      auditReq(s, req, { action: 'terminal.attach', target: id });
+      send({ t: 'ready', persistent: g.tmuxAvailable });
+      if (!g.tmuxAvailable) send({ t: 'notice', message: 'tmux is not installed on the server: this session will not persist.' });
+
+      let paused = false;
+      resumeTimer = setInterval(() => {
+        if (paused && socket.bufferedAmount < LOW_WATER) {
+          paused = false;
+          channel.resume();
+        }
+      }, 50);
+
+      channel.on('data', (d: Buffer) => {
+        if (socket.readyState !== socket.OPEN) return;
+        socket.send(d, { binary: true });
+        if (!paused && socket.bufferedAmount > HIGH_WATER) {
+          paused = true;
+          channel.pause();
+        }
       });
+      channel.stderr?.on('data', (d: Buffer) => socket.readyState === socket.OPEN && socket.send(d, { binary: true }));
+      channel.on('close', () => {
+        send({ t: 'exit', reason: 'The session ended' });
+        socket.close(1000, 'ended');
+      });
+      for (const m of early.splice(0)) handle(m.data, m.isBinary);
     });
   };
 }
