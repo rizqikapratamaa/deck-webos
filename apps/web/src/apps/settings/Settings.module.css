@@ -1,0 +1,221 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  font-size: var(--text-md);
+}
+.split {
+  flex-direction: row;
+}
+.stacked {
+  overflow: auto;
+  padding-bottom: var(--s-6);
+}
+
+.nav {
+  flex: 0 0 180px;
+  padding: var(--s-2);
+  border-right: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  overflow: auto;
+}
+.nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-1);
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--s-2);
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--c-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.navItem:hover {
+  background: var(--c-surface-3);
+}
+.navItem[aria-current='page'] {
+  background: var(--c-accent-weak);
+  color: var(--c-accent-fg);
+  font-weight: 600;
+}
+.navItem:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--s-4) var(--s-5);
+}
+.section {
+  padding: var(--s-4);
+  border-bottom: 1px solid var(--c-border);
+}
+.h2 {
+  margin: 0 0 var(--s-4);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.p {
+  margin: 0;
+}
+.stack {
+  display: grid;
+  gap: var(--s-5);
+  max-width: 560px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.fieldset > legend {
+  padding: 0;
+  margin-bottom: var(--s-2);
+}
+.radios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--control-h);
+  cursor: pointer;
+}
+.radio input {
+  accent-color: var(--c-accent);
+  margin: 0;
+}
+
+.wallpapers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.wpOption {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: center;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.thumbBox {
+  position: relative;
+  display: block;
+  width: 112px;
+  height: 70px;
+  overflow: hidden;
+  border: 2px solid var(--c-border);
+  border-radius: var(--r-2);
+}
+/* The global .wallpaper rule is position: fixed for the desktop; pin it inside the box. */
+.thumb:global(.wallpaper) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.wpOption:has(input:checked) .thumbBox {
+  border-color: var(--c-accent);
+}
+.wpOption:has(input:focus-visible) .thumbBox {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.font {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.range {
+  flex: 1;
+  max-width: 280px;
+  accent-color: var(--c-accent);
+}
+.number {
+  width: 72px;
+}
+
+.dl {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+}
+.row {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: var(--s-3);
+}
+.row dt {
+  color: var(--c-text-muted);
+}
+.row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.sudo {
+  color: var(--c-warn);
+}
+.ssh {
+  color: var(--c-warn);
+}
+.ssh[data-state='connected'] {
+  color: var(--c-ok);
+}
+.ssh[data-state='disconnected'],
+.ssh[data-state='hostkey-mismatch'] {
+  color: var(--c-danger);
+}
+.paths,
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s-1);
+}
+.links a {
+  color: var(--c-accent-fg);
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h);
+}
+
+@media (max-width: 767px) {
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .radio,
+  .links a {
+    min-height: var(--touch);
+  }
+  .range {
+    min-height: var(--touch);
+  }
+}
