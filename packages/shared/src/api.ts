@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+// No runtime code generation: zod's JIT probes `Function('')`, which the browser CSP
+// (script-src 'self', no 'unsafe-eval') reports as a violation (ADR-0013).
+z.config({ jitless: true });
+
 /* ----------------------------------------------------------------------------
  * Request schemas (validated on the server with zod, typed on the client).
  * Paths are absolute POSIX strings; the server resolves and authorizes them.

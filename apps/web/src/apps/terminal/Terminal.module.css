@@ -91,7 +91,7 @@
   position: absolute;
   top: var(--s-2);
   right: var(--s-4);
-  z-index: 2;
+  z-index: 20; /* above xterm's own layers (up to 11) */
   display: flex;
   align-items: center;
   gap: var(--s-1);
@@ -113,7 +113,7 @@
 .overlay {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 21;
   display: grid;
   place-items: center;
   padding: var(--s-4);
