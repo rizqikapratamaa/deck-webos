@@ -4,6 +4,7 @@ import {
   FileText,
   Film,
   FolderOpen,
+  Gamepad2,
   Image,
   ScrollText,
   Settings,
@@ -101,6 +102,17 @@ export const APPS: Record<AppId, AppDef> = {
     min: { w: 320, h: 300 },
     inDock: true,
     description: 'Theme, wallpaper, session',
+  },
+  games: {
+    id: 'games',
+    title: 'Games',
+    icon: Gamepad2,
+    component: lazy(() => import('./games/GamesApp')),
+    singleton: true,
+    size: { w: 560, h: 680 },
+    min: { w: 320, h: 420 },
+    inDock: true,
+    description: 'Snake, Sudoku, Bounce and Blockfall',
   },
 };
 

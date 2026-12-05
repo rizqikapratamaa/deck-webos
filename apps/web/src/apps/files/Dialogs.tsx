@@ -69,10 +69,12 @@ export function NameDialog(props: {
   title: string;
   confirmLabel: string;
   taken: Set<string>;
+  /** Starting value (rename). */
+  initial?: string;
   onSubmit: (name: string) => void;
   onClose: () => void;
 }) {
-  const [name, setName] = useState('');
+  const [name, setName] = useState(props.initial ?? '');
   const input = useRef<HTMLInputElement>(null);
   const error = !name
     ? null

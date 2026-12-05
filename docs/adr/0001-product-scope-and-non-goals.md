@@ -18,7 +18,7 @@ Deck is a private, browser-based desktop UI for administering one Linux server a
 
 ## Decision
 
-Phase 1 builds exactly the features of brief §2.1, and nothing else:
+Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the additions the owner asked for after the first deploy (items 12–13), and nothing else:
 
 1. Desktop shell: menu bar (clock, connection LED, user menu with Lock), dock, wallpaper, windows (drag, resize, minimize, maximize, z-order, focus), layout persisted in `localStorage`, command palette (`Cmd/Ctrl+K`), light/dark/system theme, reduced motion, accessible windows and dialogs (ADR-0012).
 2. Files app: browse, list and icon views, sort, multi-select, upload, download, rename, move/copy, new folder/file, delete to trash, restore, empty trash, folder download as zip, properties, bounded name search, chmod, open by type (ADR-0006, ADR-0007).
@@ -31,6 +31,8 @@ Phase 1 builds exactly the features of brief §2.1, and nothing else:
 9. Lock and session model with visible expiry and sudo badge (ADR-0004, ADR-0005). "Lock" logs out: it revokes the Deck session (ADR-0005).
 10. Mobile layout below 768 px and an installable PWA without a service worker (ADR-0014).
 11. Operations: `/healthz` returning only `{"ok":true}`, graceful shutdown, structured logs, CLI (ADR-0004, ADR-0016).
+12. Desktop icons for `~/Desktop` on the wallpaper (ADR-0020).
+13. Games app: Snake, Sudoku, Bounce and Blockfall (ADR-0021).
 
 Non-goals for phase 1 (each needs a new ADR before any code exists):
 
@@ -72,3 +74,4 @@ Whole repo. Entry points: `apps/server/src/index.ts`, `apps/server/src/services.
 - 2026-12-05: deviation from brief: `chmod` (optional in brief §4.3) is included in phase 1, behind sudo mode.
 - 2026-12-05: deviation from brief: the optional slower monitor interval on mobile data is not built.
 - 2026-12-05: "How to verify" now lists the E2E specs that exist; entry points updated to the committed files.
+- 2026-12-05: deviation from brief, at the owner's request after the first deploy: desktop icons for `~/Desktop` (ADR-0020) and a Games app (ADR-0021).

@@ -4,7 +4,7 @@
  */
 
 export type AppId =
-  'files' | 'viewer' | 'media' | 'editor' | 'terminal' | 'monitor' | 'audit' | 'settings';
+  'files' | 'viewer' | 'media' | 'editor' | 'terminal' | 'monitor' | 'audit' | 'settings' | 'games';
 
 export type SnapZone = 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 

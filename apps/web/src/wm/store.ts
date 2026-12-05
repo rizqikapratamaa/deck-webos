@@ -20,6 +20,7 @@ export const KNOWN_APPS: readonly AppId[] = [
   'monitor',
   'audit',
   'settings',
+  'games',
 ];
 
 interface WmStore extends WmState {

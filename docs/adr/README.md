@@ -47,6 +47,8 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 | [0017](0017-dependency-and-supply-chain-policy.md)       | Dependency and supply-chain policy              | Accepted |
 | [0018](0018-thumbnails-and-image-handling.md)            | Thumbnails and image handling                   | Accepted |
 | [0019](0019-brand-fonts-and-icons.md)                    | Brand, fonts and icons (no third-party origins) | Accepted |
+| [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                    | Accepted |
+| [0021](0021-minigames.md)                                | Minigames app                                   | Accepted |
 | [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel             | Proposed |
 | [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer            | Proposed |
 | [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                 | Proposed |
@@ -94,6 +96,8 @@ Before changing a file, read the ADRs listed for it. If a file matches several g
 | `apps/web/src/styles/**`                                                                                                | 0012, 0013, 0019             |
 | `apps/web/index.html`, `apps/web/public/**`                                                                             | 0013, 0014, 0019             |
 | `brand/**`, `scripts/icons.mjs`                                                                                         | 0019                         |
+| `apps/web/src/shell/DesktopIcons*`, `e2e/tests/desktop.spec.ts`                                                         | 0020, 0006, 0012             |
+| `apps/web/src/apps/games/**`, `e2e/tests/games.spec.ts`                                                                 | 0021, 0012, 0013             |
 | `scripts/licenses.mjs`, `package.json`, `**/package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`                      | 0017                         |
 | `scripts/fixtures.mjs`, `test-fixtures/**`                                                                              | 0015, 0009                   |
 | `scripts/dev.ts`                                                                                                        | 0015, 0004                   |

@@ -5,6 +5,7 @@ import { MOBILE_QUERY, useIsMobile } from '../lib/hooks';
 import { useAuth } from '../stores/auth';
 import { useWm, wm } from '../wm/store';
 import { CommandPalette } from './CommandPalette';
+import { DesktopIcons } from './DesktopIcons';
 import { Dock } from './Dock';
 import { MenuBar } from './MenuBar';
 import { Window } from './Window';
@@ -61,6 +62,7 @@ export function Desktop() {
       <div className="wallpaper" data-wallpaper={wallpaper} aria-hidden />
       <MenuBar onPalette={() => setPalette(true)} />
       <div ref={area} className={styles.area}>
+        {!mobile && <DesktopIcons />}
         {ids &&
           ids.split(' ').map((id) => <Window key={id} id={id} mobile={mobile} desktopRef={area} />)}
       </div>
