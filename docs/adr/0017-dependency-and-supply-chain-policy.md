@@ -56,14 +56,15 @@ Deck holds an SSH key to a root-equivalent account in process memory. Every depe
 - Fresh clones must run `npm ci && npm run setup` before tests.
 - Every new package costs a review and an ADR line, which is intended.
 
-**Open finding (2026-12-05), must be resolved before `licenses:check` can pass:** the current lockfile's production tree contains packages outside the allowlist:
+**Licence exceptions.** `scripts/licenses.mjs` checks the production tree (`npm ls --omit=dev`), reading each installed package's own `package.json` (including the legacy `licenses` array used by `ssh2`, `cpu-features` and `buildcheck`, all MIT). Packages outside the allowlist pass only if they match a named exception in the script:
 
-- `@img/sharp-libvips-*` (LGPL-3.0-or-later), optional platform binaries of `sharp`.
-- `glob`, `minimatch`, `minipass`, `path-scurry`, `lru-cache`, `@isaacs/nonrecursive-glob-match` (BlueOak-1.0.0), pulled in by `@fastify/static` via `glob`.
-- `tweetnacl` (Unlicense), pulled in by `ssh2` via `bcrypt-pbkdf`.
-- `ssh2`, `cpu-features`, `buildcheck` have no `license` field in the lockfile (ssh2 ships an MIT `LICENSE` file); the checker must read the package's own metadata.
+| Package(s)                                                               | Licence           | Why accepted                                                                                                                     |
+| ------------------------------------------------------------------------ | ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `@img/sharp-libvips-*`                                                   | LGPL-3.0-or-later | libvips shared library that `sharp` loads unmodified (dynamic linking). Removing it means dropping server thumbnails (ADR-0018). |
+| `glob`, `minimatch`, `minipass`, `path-scurry`, `lru-cache`, `@isaacs/*` | BlueOak-1.0.0     | Permissive, OSI-approved; transitive via `@fastify/static`.                                                                      |
+| `tweetnacl`                                                              | Unlicense         | Public-domain dedication; transitive via `ssh2` → `bcrypt-pbkdf`.                                                                |
 
-Dev-only packages outside the list (`lightningcss` MPL-2.0, `caniuse-lite` CC-BY-4.0) are excluded if the check covers production dependencies only. The resolution (per-package exceptions listed here, or replacing the dependency) is recorded in this ADR's Changelog.
+Dev-only packages (for example `lightningcss` MPL-2.0, `caniuse-lite` CC-BY-4.0) are not shipped and are not checked. The check also fails when `docs/LICENSES.md` is stale.
 
 ## Where it lives
 
@@ -81,3 +82,4 @@ Dev-only packages outside the list (`lightningcss` MPL-2.0, `caniuse-lite` CC-BY
 - 2026-12-05: deviation from brief: TypeScript pinned to 6.0.3; development allowed on Node 22-26 while the container stays on Node 22.
 - 2026-12-05: deviation from brief: 0BSD and CC0-1.0 added to the license allowlist.
 - 2026-12-05: deviation from brief: `@xterm/addon-unicode11` added (not named in brief).
+- 2026-12-05: deviation from brief: licence exceptions for `@img/sharp-libvips-*` (LGPL-3.0-or-later), the BlueOak-1.0.0 glob family and `tweetnacl` (Unlicense); the gate covers production dependencies only.

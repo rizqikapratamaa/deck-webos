@@ -1,0 +1,21 @@
+# Build context is the repo; keep secrets, local state and host artefacts out of it.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.git
+.github
+.deck-dev
+.deck-test
+deploy/secrets
+.env
+.env.*
+*.db
+*.db-*
+test-results
+playwright-report
+blob-report
+coverage
+docs
+e2e
+test-fixtures
+**/.DS_Store

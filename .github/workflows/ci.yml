@@ -1,0 +1,59 @@
+# CI gates (ADR-0015, ADR-0017). Every step must pass on every push and pull request.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install (no install scripts)
+        run: npm ci
+      - name: Build the three reviewed native modules
+        run: npm run setup
+      - name: Licences
+        run: npm run licenses:check
+      - name: Vulnerabilities (production)
+        run: npm run audit:prod
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint and format
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Integration tests (fake SSH host in Docker)
+        run: npm run test:integration
+      - name: Docker image
+        run: docker build -t deck-webos:ci .
+      - name: Container smoke test
+        run: |
+          set -eu
+          export DECK_FAKEHOST_FP="$(npx tsx e2e/print-fingerprint.ts)"
+          docker compose -f deploy/docker-compose.dev.yml up -d --build --wait
+          curl -fsS http://127.0.0.1:8080/healthz | grep -qx '{"ok":true}'
+          C="$(docker compose -f deploy/docker-compose.dev.yml ps -q deck-app)"
+          test "$(docker exec "$C" id -u)" = 1001
+          docker exec "$C" grep -q 'CapEff:\s*0000000000000000' /proc/self/status
+          ! docker exec "$C" touch /app/probe
+      - name: Smoke stack logs
+        if: failure()
+        run: docker compose -f deploy/docker-compose.dev.yml logs --no-color || true

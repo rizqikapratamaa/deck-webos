@@ -1,0 +1,66 @@
+# Deck production stack (ADR-0016). Copy to ~/infra/stacks/deck/docker-compose.yml on the
+# server, next to `.env` (from .env.example) and `secrets/` (deploy/secrets/README.md).
+name: deck
+
+services:
+  deck-app:
+    build:
+      context: ${HOME}/code/personal/deck-webos
+      dockerfile: Dockerfile
+    image: deck-webos:local
+    container_name: deck-app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      COOKIE_SECURE: 'true'
+    user: '1001:1001'
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777,noexec,nosuid,nodev
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 768m
+    cpus: 2
+    ulimits:
+      nofile: { soft: 4096, hard: 4096 }
+    volumes:
+      - deck-data:/data
+    secrets:
+      - deck_ssh_key
+      - deck_proxy_secret
+    networks: [web]
+    # No published ports: Caddy reaches deck-app:3000 over the `web` network.
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '5' }
+
+volumes:
+  deck-data:
+
+secrets:
+  deck_ssh_key:
+    file: ./secrets/deck_ssh_key
+  deck_proxy_secret:
+    file: ./secrets/deck_proxy_secret
+
+networks:
+  web:
+    external: true

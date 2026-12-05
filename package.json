@@ -22,7 +22,7 @@
     "test": "vitest run",
     "test:integration": "vitest run --config apps/server/vitest.integration.config.ts",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
-    "dev": "node scripts/dev.mjs",
+    "dev": "tsx scripts/dev.ts",
     "cli": "tsx apps/server/src/cli.ts",
     "icons": "node scripts/icons.mjs",
     "fixtures": "node scripts/fixtures.mjs",

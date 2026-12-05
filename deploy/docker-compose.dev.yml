@@ -1,0 +1,53 @@
+# Container smoke test against the fake SSH host (ADR-0015, docs/TESTING.md):
+#   npm run fixtures && docker compose -f deploy/docker-compose.dev.yml up --build
+# Then http://localhost:8080 (DEV_AUTH user qika; set a password with the CLI line in TESTING.md).
+# Same hardening as production; development auth only.
+name: deck-dev
+
+services:
+  fakehost:
+    build: ../e2e/fakehost
+    volumes:
+      - ../.deck-test/keys:/keys:ro
+      - ../test-fixtures/images:/fixtures/images:ro
+    healthcheck:
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '22']
+      interval: 2s
+      retries: 30
+
+  deck-app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    depends_on:
+      fakehost: { condition: service_healthy }
+    environment:
+      NODE_ENV: development
+      DEV_AUTH: qika
+      ALLOWED_USERS: qika
+      COOKIE_SECURE: 'false'
+      ORIGIN: http://localhost:8080
+      SSH_HOST: fakehost
+      SSH_USER: deck
+      SSH_KEY_FILE: /run/secrets/deck_ssh_key
+      SSH_HOST_KEY_SHA256: ${DECK_FAKEHOST_FP:?run `npx tsx e2e/print-fingerprint.ts` and export DECK_FAKEHOST_FP}
+      FS_ROOTS: ~,/srv/shared
+      SAFE_WRITE_ROOTS: '~'
+    user: '1001:1001'
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 256
+    volumes:
+      - deck-dev-data:/data
+    secrets: [deck_ssh_key]
+    ports:
+      - '127.0.0.1:8080:3000'
+
+volumes:
+  deck-dev-data:
+
+secrets:
+  deck_ssh_key:
+    file: ../.deck-test/keys/client_ed25519
