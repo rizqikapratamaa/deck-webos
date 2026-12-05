@@ -1,0 +1,7 @@
+    PID USER                              %CPU %MEM     ELAPSED COMMAND
+   1234 qika                              98.5  2.1    01:02:03 node
+      1 root                               0.0  0.1 12-03:04:05 systemd
+   4321 a-very-long-username-indeed-12345   5.5 10.0       00:05 tmux: server
+   5555 www-data                           1.0  0.5       10:00 caddy
+   7777 qika                               0.1  0.0       00:01 文件处理器
+garbage line

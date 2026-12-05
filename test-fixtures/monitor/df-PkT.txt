@@ -1,0 +1,8 @@
+Filesystem     Type     1024-blocks      Used Available Capacity Mounted on
+udev           devtmpfs     4000000         0   4000000       0% /dev
+tmpfs          tmpfs         800000      1200    798800       1% /run
+/dev/sda1      ext4       102400000  51200000  46000000      53% /
+/dev/sdb1      xfs       1953125000 976562500 976562500      50% /srv/media files
+overlay        overlay    102400000  51200000  46000000      53% /var/lib/docker/overlay2/abc/merged
+/dev/loop0     squashfs       56832     56832         0     100% /snap/core/123
+/dev/sda1      ext4       102400000  51200000  46000000      53% /

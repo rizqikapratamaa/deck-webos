@@ -1,0 +1,4 @@
+Filesystem     Type    1024-blocks     Used Available Capacity Mounted on
+overlay        overlay   61255492 23461824  34652332      41% /
+tmpfs          tmpfs        65536        0     65536       0% /dev
+/dev/vda1      ext4      61255492 23461824  34652332      41% /etc/hosts
