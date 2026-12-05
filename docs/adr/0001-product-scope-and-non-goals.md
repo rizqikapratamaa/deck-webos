@@ -1,0 +1,73 @@
+# ADR-0001: Product scope and non-goals
+
+## Status
+
+Accepted
+
+## Date
+
+2026-12-05
+
+## Related
+
+ADR-0002 (why security wins over features), ADR-0003 (how every feature reaches the host), ADR-0100 to ADR-0107 (deferred features)
+
+## Context
+
+Deck is a private, browser-based desktop UI for administering one Linux server at `https://deck.itsqika.com`. It has exactly one user. The host account it acts as (`qika`, uid/gid 1001:1001) is in the `docker` group, so anything Deck can do is close to root on the host. Every feature therefore widens a very sensitive attack surface, and scope must be fixed in writing.
+
+## Decision
+
+Phase 1 builds exactly the features of brief §2.1, and nothing else:
+
+1. Desktop shell: menu bar (clock, connection LED, user menu with Lock), dock, wallpaper, windows (drag, resize, minimize, maximize, z-order, focus), layout persisted in `localStorage`, command palette (`Cmd/Ctrl+K`), light/dark/system theme, reduced motion, accessible windows and dialogs (ADR-0012).
+2. Files app: browse, list and icon views, sort, multi-select, upload, download, rename, move/copy, new folder/file, delete to trash, restore, empty trash, folder download as zip, properties, bounded name search, chmod, open by type (ADR-0006, ADR-0007).
+3. Image Viewer and Media Player using formats the browser renders natively; no transcoding, no HEIC/HEIF/RAW conversion (ADR-0018).
+4. Text Editor: CodeMirror 6, 2 MiB limit, conflict detection (ADR-0006).
+5. Terminal with tmux persistence and a mobile key bar (ADR-0008).
+6. System Monitor (ADR-0009).
+7. Audit Log app with CSV export and chain verification (ADR-0010).
+8. Settings app: theme, wallpaper (3 CSS-generated), font size, idle-lock display, session and sudo expiry info, "Lock now".
+9. Lock and session model with visible expiry and sudo badge (ADR-0004, ADR-0005). "Lock" logs out: it revokes the Deck session (ADR-0005).
+10. Mobile layout below 768 px and an installable PWA without a service worker (ADR-0014).
+11. Operations: `/healthz` returning only `{"ok":true}`, graceful shutdown, structured logs, CLI (ADR-0004, ADR-0016).
+
+Non-goals for phase 1 (each needs a new ADR before any code exists):
+
+- More than one user. The `users` table holds one row (ADR-0107).
+- Docker control, systemd/journal viewing, disk-usage tree, tools for other apps, S3 buckets, low-disk notifications, share links (ADR-0100 to ADR-0106).
+- Any access path to the host other than the single SSH connection (ADR-0003).
+- Service worker, offline mode, push notifications.
+- Media transcoding, image format conversion, thumbnails for video.
+- Any request to a third-party origin at runtime (ADR-0019).
+- Optional 5 s monitor interval on mobile data (brief §4.5 marks it optional; not built).
+
+When a feature conflicts with a security rule, the security rule wins and the trade-off is recorded in the relevant ADR.
+
+## Alternatives
+
+- **Build phase 2 items now behind feature flags.** Rejected: dead code is still attack surface, and the brief forbids abstractions "for later".
+- **Multi-user from day one.** Rejected: every user would act as the same host account, so per-user permissions would be cosmetic (ADR-0107).
+- **Lock as a client-side overlay that keeps the session.** Rejected: an overlay protects nothing if the cookie is still valid; revoking the session is the only lock that holds.
+
+## Consequences
+
+- The feature list is small enough to test end to end (ADR-0015).
+- Some convenience is missing on purpose: no offline use, no previews for HEIC/RAW, no sharing.
+- "Lock" ends the session, so unlocking means signing in again (Deck password). Terminal tmux sessions survive the lock (ADR-0008).
+
+## Where it lives
+
+Whole repo. Entry points: `apps/server/src/index.ts`, `apps/web/src/App.tsx`, `apps/web/src/apps/*/`.
+
+## How to verify
+
+- `npm run test:e2e` covers each phase 1 app (e2e/tests/*.spec.ts).
+- Review: no route, app or dependency exists for a non-goal listed above.
+
+## Changelog
+
+- 2026-12-05: Accepted.
+- 2026-12-05: deviation from brief: "Lock" is implemented as logout (session revoked) rather than a screen over a live session.
+- 2026-12-05: deviation from brief: `chmod` (optional in brief §4.3) is included in phase 1, behind sudo mode.
+- 2026-12-05: deviation from brief: the optional slower monitor interval on mobile data is not built.
