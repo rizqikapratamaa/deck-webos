@@ -1,6 +1,6 @@
 # Fake host for integration and E2E tests (ADR-0015): sshd + tmux + procps + a docker CLI stub, user `deck` (uid 1001).
 # alpine:3.22, pinned by digest. Update: docker buildx imagetools inspect alpine:3.22
-FROM alpine:3.22@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 RUN apk add --no-cache openssh-server openssh-sftp-server tmux procps coreutils findutils bash \
  && addgroup -g 1001 deck && adduser -D -u 1001 -G deck -s /bin/bash deck \
  && sed -i 's/^deck:!/deck:*/' /etc/shadow \
