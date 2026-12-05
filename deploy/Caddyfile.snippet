@@ -20,6 +20,12 @@ deck.itsqika.com {
 		max_size 21GB
 	}
 
+	# Identity headers only ever come from Authelia's answer, never from the client.
+	request_header -Remote-User
+	request_header -Remote-Groups
+	request_header -Remote-Email
+	request_header -Remote-Name
+
 	forward_auth authelia:9091 {
 		uri /api/authz/forward-auth
 		copy_headers Remote-User Remote-Groups Remote-Email Remote-Name

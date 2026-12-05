@@ -1,5 +1,6 @@
 # Container smoke test against the fake SSH host (ADR-0015, docs/TESTING.md):
-#   npm run fixtures && docker compose -f deploy/docker-compose.dev.yml up --build
+#   export DECK_FAKEHOST_FP="$(npx tsx e2e/print-fingerprint.ts)"
+#   docker compose -f deploy/docker-compose.dev.yml up --build
 # Then http://localhost:8080 (DEV_AUTH user qika; set a password with the CLI line in TESTING.md).
 # Same hardening as production; development auth only.
 name: deck-dev

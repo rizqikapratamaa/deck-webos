@@ -26,7 +26,7 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
       grepInvert: /@mobile/,
     },
-    { name: 'iphone-webkit', use: { ...devices['iPhone 13'] }, grep: /@mobile|@all/ },
+    { name: 'iphone-webkit', use: { ...devices['iPhone SE (3rd gen)'] }, grep: /@mobile|@all/ },
     { name: 'pixel-chromium', use: { ...devices['Pixel 7'] }, grep: /@mobile|@all/ },
   ],
 });
