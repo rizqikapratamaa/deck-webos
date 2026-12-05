@@ -1,8 +1,6 @@
 /** WebSocket protocol types (ADR-0008, ADR-0009). Terminal data travels in binary frames. */
 
-export type TermClientControl =
-  | { t: 'resize'; cols: number; rows: number }
-  | { t: 'ping' };
+export type TermClientControl = { t: 'resize'; cols: number; rows: number } | { t: 'ping' };
 
 export type TermServerControl =
   | { t: 'ready'; persistent: boolean }

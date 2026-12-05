@@ -15,12 +15,18 @@ describe.skipIf(SKIP)('monitor', () => {
   it('streams live frames only while subscribed', async () => {
     expect(d.s.monitor.active).toBe(false);
     const ws = new WebSocket(`${d.base.replace('http', 'ws')}/api/monitor`, {
-      headers: { origin: ORIGIN, cookie: d.cookie, 'remote-user': 'qika', 'x-deck-proxy-secret': 's'.repeat(40) },
+      headers: {
+        origin: ORIGIN,
+        cookie: d.cookie,
+        'remote-user': 'qika',
+        'x-deck-proxy-secret': 's'.repeat(40),
+      },
     });
     const frames: MonitorFrame[] = [];
     ws.on('message', (m) => frames.push(JSON.parse(m.toString())));
     const start = Date.now();
-    while (frames.length < 2 && Date.now() - start < 15_000) await new Promise((r) => setTimeout(r, 100));
+    while (frames.length < 2 && Date.now() - start < 15_000)
+      await new Promise((r) => setTimeout(r, 100));
     expect(d.s.monitor.active).toBe(true);
     const f = frames[1]!;
     expect(f.t).toBe('frame');

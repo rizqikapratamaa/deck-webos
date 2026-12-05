@@ -77,7 +77,14 @@ describe('ps', () => {
   it('parses long user names, spaces and unicode in commands', () => {
     const p = parsePs(fx('ps.txt'));
     expect(p).toHaveLength(5);
-    expect(p[0]).toEqual({ pid: 1234, user: 'qika', cpu: 98.5, mem: 2.1, elapsed: '01:02:03', command: 'node' });
+    expect(p[0]).toEqual({
+      pid: 1234,
+      user: 'qika',
+      cpu: 98.5,
+      mem: 2.1,
+      elapsed: '01:02:03',
+      command: 'node',
+    });
     expect(p[2]!.user).toBe('a-very-long-username-indeed-12345');
     expect(p[2]!.command).toBe('tmux: server');
     expect(p[4]!.command).toBe('文件处理器');

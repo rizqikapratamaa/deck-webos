@@ -20,7 +20,10 @@ export default tseslint.config(
   {
     languageOptions: { globals: { ...globals.node } },
     rules: {
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       'no-console': 'off',
     },
   },
@@ -34,8 +37,14 @@ export default tseslint.config(
       // Filesystem names are attacker-controlled: never render raw HTML (ADR-0013).
       'no-restricted-syntax': [
         'error',
-        { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'Never render HTML from data.' },
-        { selector: "MemberExpression[property.name='innerHTML']", message: 'Never assign innerHTML.' },
+        {
+          selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          message: 'Never render HTML from data.',
+        },
+        {
+          selector: "MemberExpression[property.name='innerHTML']",
+          message: 'Never assign innerHTML.',
+        },
       ],
     },
   },

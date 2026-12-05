@@ -68,7 +68,11 @@ export class SessionStore {
     private readonly now: () => number = Date.now,
   ) {}
 
-  create(user: string, ip: string | null, userAgent: string | null): { token: string; session: Session } {
+  create(
+    user: string,
+    ip: string | null,
+    userAgent: string | null,
+  ): { token: string; session: Session } {
     const token = newToken();
     const t = this.now();
     const row: Row = {
@@ -101,7 +105,9 @@ export class SessionStore {
 
   lookup(token: string | undefined): Lookup {
     if (!token || token.length > 128) return { status: 'missing' };
-    const r = this.db.prepare('SELECT * FROM sessions WHERE token_hash = ?').get(hashToken(token)) as Row | undefined;
+    const r = this.db
+      .prepare('SELECT * FROM sessions WHERE token_hash = ?')
+      .get(hashToken(token)) as Row | undefined;
     if (!r) return { status: 'missing' };
     const session = fromRow(r);
     const st = this.status(session);
@@ -127,7 +133,9 @@ export class SessionStore {
   rotate(s: Session): string {
     const token = newToken();
     const h = hashToken(token);
-    this.db.prepare('UPDATE sessions SET token_hash = ?, last_seen = ? WHERE id = ?').run(h, this.now(), s.id);
+    this.db
+      .prepare('UPDATE sessions SET token_hash = ?, last_seen = ? WHERE id = ?')
+      .run(h, this.now(), s.id);
     s.tokenHash = h;
     s.lastSeen = this.now();
     return token;
@@ -135,7 +143,9 @@ export class SessionStore {
 
   enterSudo(s: Session): string {
     const until = Math.min(this.now() + this.o.sudoMs, s.expiresAt);
-    this.db.prepare('UPDATE sessions SET sudo_until = ?, sudo_failures = 0 WHERE id = ?').run(until, s.id);
+    this.db
+      .prepare('UPDATE sessions SET sudo_until = ?, sudo_failures = 0 WHERE id = ?')
+      .run(until, s.id);
     s.sudoUntil = until;
     s.sudoFailures = 0;
     return this.rotate(s);
@@ -166,7 +176,9 @@ export class SessionStore {
   }
 
   list(): Session[] {
-    return (this.db.prepare('SELECT * FROM sessions ORDER BY created_at').all() as Row[]).map(fromRow);
+    return (this.db.prepare('SELECT * FROM sessions ORDER BY created_at').all() as Row[]).map(
+      fromRow,
+    );
   }
 
   /** Deletes idle/expired sessions and returns them (for audit + WebSocket closing). */

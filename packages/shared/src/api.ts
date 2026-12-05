@@ -25,7 +25,11 @@ export type ConflictPolicy = z.infer<typeof zConflict>;
 export const zPathQuery = z.object({ path: zPath });
 export const zMkdirBody = z.object({ path: zPath });
 export const zTouchBody = z.object({ path: zPath });
-export const zMoveBody = z.object({ from: zPath, to: zPath, onConflict: zConflict.default('fail') });
+export const zMoveBody = z.object({
+  from: zPath,
+  to: zPath,
+  onConflict: zConflict.default('fail'),
+});
 export type MoveBody = z.input<typeof zMoveBody>;
 export const zDeleteBody = z.object({ path: zPath });
 export const zChmodBody = z.object({ path: zPath, mode: z.number().int().min(0).max(0o7777) });
@@ -40,12 +44,19 @@ export const zTextPutBody = z.object({ content: z.string() });
 
 export const zThumbQuery = z.object({
   path: zPath,
-  size: z.coerce.number().int().pipe(z.union([z.literal(128), z.literal(256), z.literal(512)])).default(256),
+  size: z.coerce
+    .number()
+    .int()
+    .pipe(z.union([z.literal(128), z.literal(256), z.literal(512)]))
+    .default(256),
 });
 
 export const zSearchQuery = z.object({ path: zPath, q: z.string().min(1).max(200) });
 
-export const zTrashRestoreBody = z.object({ id: z.string().uuid(), onConflict: zConflict.default('fail') });
+export const zTrashRestoreBody = z.object({
+  id: z.string().uuid(),
+  onConflict: zConflict.default('fail'),
+});
 export const zTrashDeleteBody = z.object({ id: z.string().uuid() });
 
 export const zLoginBody = z.object({
@@ -140,7 +151,8 @@ export interface Capabilities {
   tmux: boolean;
 }
 
-export type SshState = 'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'hostkey-mismatch';
+export type SshState =
+  'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'hostkey-mismatch';
 
 export interface AuthState {
   /** `login`: Deck password needed (lock screen). `ok`: unlocked. */
@@ -192,6 +204,8 @@ export interface AuditRow {
   target: string | null;
   detail: Record<string, unknown> | null;
   result: 'ok' | 'fail' | 'deny';
+  /** This row's link in the hash chain (ADR-0010). */
+  hash: string;
 }
 
 export interface AuditPage {
@@ -206,6 +220,8 @@ export interface AuditVerifyResult {
   checked: number;
   firstBadId: number | null;
   reason: string | null;
+  /** Verification starts after this id (last retention checkpoint), or null from the first row. */
+  prunedThrough: number | null;
 }
 
 export interface ApiErrorBody {

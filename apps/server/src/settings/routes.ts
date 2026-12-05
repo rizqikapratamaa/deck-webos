@@ -7,7 +7,10 @@ const DEFAULTS: ServerSettings = { theme: 'system', wallpaper: 'grid', fontSize:
 
 export function readSettings(db: Db): ServerSettings {
   const out: Record<string, unknown> = { ...DEFAULTS };
-  for (const r of db.prepare('SELECT key, value FROM settings').all() as { key: string; value: string }[]) {
+  for (const r of db.prepare('SELECT key, value FROM settings').all() as {
+    key: string;
+    value: string;
+  }[]) {
     if (r.key in DEFAULTS) out[r.key] = JSON.parse(r.value);
   }
   const parsed = zSettingsBody.safeParse(out);
@@ -19,9 +22,12 @@ export function settingsRoutes(s: Services): FastifyPluginAsync {
     app.put('/api/settings', async (req) => {
       requireSession(req);
       const body = zSettingsBody.parse(req.body);
-      const up = s.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value');
+      const up = s.db.prepare(
+        'INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+      );
       s.db.transaction(() => {
-        for (const [k, v] of Object.entries(body)) if (v !== undefined) up.run(k, JSON.stringify(v));
+        for (const [k, v] of Object.entries(body))
+          if (v !== undefined) up.run(k, JSON.stringify(v));
       })();
       auditReq(s, req, { action: 'settings.update', detail: body });
       return readSettings(s.db);

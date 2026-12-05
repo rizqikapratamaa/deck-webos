@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ipInCidr, ipInCidrs, normalizeIp, resolveProxyIdentity, stripProxyHeaders } from './proxy.js';
+import {
+  ipInCidr,
+  ipInCidrs,
+  normalizeIp,
+  resolveProxyIdentity,
+  stripProxyHeaders,
+} from './proxy.js';
 
 const SECRET = 's'.repeat(40);
 const cfg = {
@@ -8,7 +14,11 @@ const cfg = {
   allowedUsers: ['qika'],
   devAuth: null,
 };
-const good = { 'remote-user': 'qika', 'x-deck-proxy-secret': SECRET, 'remote-groups': 'admins, ops' };
+const good = {
+  'remote-user': 'qika',
+  'x-deck-proxy-secret': SECRET,
+  'remote-groups': 'admins, ops',
+};
 
 describe('CIDR matching', () => {
   it.each([
@@ -46,27 +56,39 @@ describe('resolveProxyIdentity', () => {
   });
 
   it('rejects forged headers from a non-proxy address even with the secret', () => {
-    expect(resolveProxyIdentity('203.0.113.9', good, cfg)).toEqual({ ok: false, reason: 'untrusted-peer' });
+    expect(resolveProxyIdentity('203.0.113.9', good, cfg)).toEqual({
+      ok: false,
+      reason: 'untrusted-peer',
+    });
   });
 
   it('rejects a trusted peer without or with a wrong secret', () => {
-    expect(resolveProxyIdentity('172.18.0.2', { 'remote-user': 'qika' }, cfg)).toMatchObject({ reason: 'bad-secret' });
+    expect(resolveProxyIdentity('172.18.0.2', { 'remote-user': 'qika' }, cfg)).toMatchObject({
+      reason: 'bad-secret',
+    });
     expect(
       resolveProxyIdentity('172.18.0.2', { ...good, 'x-deck-proxy-secret': `${SECRET}x` }, cfg),
     ).toMatchObject({ reason: 'bad-secret' });
   });
 
   it('rejects users outside ALLOWED_USERS and missing users', () => {
-    expect(resolveProxyIdentity('172.18.0.2', { ...good, 'remote-user': 'eve' }, cfg)).toMatchObject({
+    expect(
+      resolveProxyIdentity('172.18.0.2', { ...good, 'remote-user': 'eve' }, cfg),
+    ).toMatchObject({
       reason: 'user-not-allowed',
     });
-    expect(resolveProxyIdentity('172.18.0.2', { 'x-deck-proxy-secret': SECRET }, cfg)).toMatchObject({
+    expect(
+      resolveProxyIdentity('172.18.0.2', { 'x-deck-proxy-secret': SECRET }, cfg),
+    ).toMatchObject({
       reason: 'no-user',
     });
   });
 
   it('uses DEV_AUTH only when configured (development)', () => {
-    expect(resolveProxyIdentity('203.0.113.9', {}, { ...cfg, devAuth: 'dev' })).toMatchObject({ ok: true, user: 'dev' });
+    expect(resolveProxyIdentity('203.0.113.9', {}, { ...cfg, devAuth: 'dev' })).toMatchObject({
+      ok: true,
+      user: 'dev',
+    });
   });
 
   it('strips identity headers', () => {

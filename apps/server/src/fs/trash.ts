@@ -30,7 +30,13 @@ export function trashLayout(trashDir: string, id: string, name: string, when: Da
   const day = when.toISOString().slice(0, 10);
   const dayDir = posix.join(trashDir, day);
   const itemDir = posix.join(dayDir, id);
-  return { day, dayDir, itemDir, item: posix.join(itemDir, name), sidecar: posix.join(dayDir, `${id}${TRASH_SIDECAR_SUFFIX}`) };
+  return {
+    day,
+    dayDir,
+    itemDir,
+    item: posix.join(itemDir, name),
+    sidecar: posix.join(dayDir, `${id}${TRASH_SIDECAR_SUFFIX}`),
+  };
 }
 
 export class TrashService {
@@ -45,8 +51,10 @@ export class TrashService {
   async moveToTrash(path: string): Promise<TrashItem> {
     const f = this.files;
     if (f.isRoot(path)) throw new FsError(403, 'protected', 'This folder cannot be deleted');
-    if (f.isInTrash(path)) throw new FsError(400, 'in_trash', 'Already in the trash: delete it permanently instead');
-    if (isInside(f.trashDir, path)) throw new FsError(403, 'protected', 'This folder contains the trash');
+    if (f.isInTrash(path))
+      throw new FsError(400, 'in_trash', 'Already in the trash: delete it permanently instead');
+    if (isInside(f.trashDir, path))
+      throw new FsError(403, 'protected', 'This folder contains the trash');
     const sftp = await f.sftp();
     const st = await sftp.lstat(path).catch((e: unknown) => {
       throw mapSftpError(e);
@@ -57,7 +65,14 @@ export class TrashService {
     const L = trashLayout(f.trashDir, id, name, when);
     await f.mkdirp(L.itemDir, 0o700);
     const type = typeOf(st);
-    const meta: TrashItem = { id, name, originalPath: path, deletedAt: when.toISOString(), size: st.size, type };
+    const meta: TrashItem = {
+      id,
+      name,
+      originalPath: path,
+      deletedAt: when.toISOString(),
+      size: st.size,
+      type,
+    };
     try {
       await f.moveResolved(path, L.item);
     } catch (err) {
@@ -107,7 +122,9 @@ export class TrashService {
   }
 
   /** Finds an item by id (ids are server-generated UUIDs, validated by zod). */
-  async locate(id: string): Promise<{ meta: TrashItem; itemDir: string; item: string; sidecar: string }> {
+  async locate(
+    id: string,
+  ): Promise<{ meta: TrashItem; itemDir: string; item: string; sidecar: string }> {
     const sftp = await this.files.sftp();
     for (const d of await sftp.readdir(this.files.trashDir).catch(() => [])) {
       if (!DATE_DIR.test(d.filename)) continue;
@@ -129,11 +146,15 @@ export class TrashService {
     return meta.originalPath;
   }
 
-  async restore(id: string, policy: ConflictPolicy): Promise<{ meta: TrashItem; restoredTo: string }> {
+  async restore(
+    id: string,
+    policy: ConflictPolicy,
+  ): Promise<{ meta: TrashItem; restoredTo: string }> {
     const loc = await this.locate(id);
     const f = this.files;
     const parent = posix.dirname(loc.meta.originalPath);
-    if (!insideAny(parent, f.roots) && !f.roots.includes(loc.meta.originalPath)) throw outsideRoots();
+    if (!insideAny(parent, f.roots) && !f.roots.includes(loc.meta.originalPath))
+      throw outsideRoots();
     await f.mkdirp(parent);
     const dest = await f.resolve(loc.meta.originalPath, 'nofollow');
     let target: string;
@@ -141,7 +162,11 @@ export class TrashService {
       target = await f.target(dest, policy);
     } catch (err) {
       if (err instanceof HttpError && err.status === 409) {
-        throw new HttpError(409, 'exists', `"${loc.meta.name}" already exists at its original place`);
+        throw new HttpError(
+          409,
+          'exists',
+          `"${loc.meta.name}" already exists at its original place`,
+        );
       }
       throw err;
     }
@@ -164,7 +189,8 @@ export class TrashService {
     const items = await this.list();
     const sftp = await this.files.sftp();
     for (const d of await sftp.readdir(this.files.trashDir).catch(() => [])) {
-      if (DATE_DIR.test(d.filename)) await this.files.removeTree(posix.join(this.files.trashDir, d.filename));
+      if (DATE_DIR.test(d.filename))
+        await this.files.removeTree(posix.join(this.files.trashDir, d.filename));
     }
     return items.length;
   }

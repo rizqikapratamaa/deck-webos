@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { APPS } from '../apps/registry';
-import { useIsMobile } from '../lib/hooks';
+import { MOBILE_QUERY, useIsMobile } from '../lib/hooks';
 import { useAuth } from '../stores/auth';
 import { useWm, wm } from '../wm/store';
 import { CommandPalette } from './CommandPalette';
@@ -25,7 +25,13 @@ export function Desktop() {
     const el = area.current!;
     const measure = () => {
       const r = el.getBoundingClientRect();
-      const vp = { w: Math.round(r.width), h: Math.round(r.height) };
+      // Mobile windows are full screen; a phone-sized viewport must not shrink the
+      // geometry saved for the desktop layout.
+      const small = window.matchMedia(MOBILE_QUERY).matches;
+      const vp = {
+        w: Math.round(small ? Math.max(r.width, 1280) : r.width),
+        h: Math.round(small ? Math.max(r.height, 720) : r.height),
+      };
       if (!hydrated.current) {
         hydrated.current = true;
         useWm.getState().hydrate(vp);

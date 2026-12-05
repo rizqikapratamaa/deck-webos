@@ -11,7 +11,11 @@ beforeEach(() => {
   t = 1_000_000;
   db = openDb(':memory:');
   db.prepare("INSERT INTO users VALUES ('qika', 'x', 0, 0)").run();
-  store = new SessionStore(db, { idleMs: 15 * MIN, absoluteMs: 12 * 60 * MIN, sudoMs: 10 * MIN }, () => t);
+  store = new SessionStore(
+    db,
+    { idleMs: 15 * MIN, absoluteMs: 12 * 60 * MIN, sudoMs: 10 * MIN },
+    () => t,
+  );
 });
 
 describe('SessionStore', () => {

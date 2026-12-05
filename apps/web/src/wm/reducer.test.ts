@@ -25,6 +25,18 @@ describe('window manager reducer', () => {
     expect(s.windows[1]!.x).not.toBe(s.windows[0]!.x);
   });
 
+  it('opens new windows fully inside a small viewport', () => {
+    let s = initialState({ w: 800, h: 560 });
+    for (let i = 0; i < 8; i++)
+      s = reducer(s, { type: 'open', app: 'files', title: 'f', size: { w: 900, h: 580 } });
+    for (const w of s.windows) {
+      expect(w.x).toBeGreaterThanOrEqual(0);
+      expect(w.y).toBeGreaterThanOrEqual(0);
+      expect(w.x + w.w).toBeLessThanOrEqual(800);
+      expect(w.y + w.h).toBeLessThanOrEqual(560);
+    }
+  });
+
   it('focuses an existing singleton instead of opening another', () => {
     let s = open(initialState(vp), 'monitor', 'monitor');
     s = open(s);

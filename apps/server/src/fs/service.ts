@@ -20,7 +20,14 @@ import type { SshManager } from '../ssh/connection.js';
 import { FsError, mapSftpError, type Sftp } from '../ssh/sftp.js';
 import { HttpError } from '../http/errors.js';
 import { listingMime } from './mime.js';
-import { insideAny, isInside, normalizeInput, outsideRoots, resolvePath, type ResolveMode } from './paths.js';
+import {
+  insideAny,
+  isInside,
+  normalizeInput,
+  outsideRoots,
+  resolvePath,
+  type ResolveMode,
+} from './paths.js';
 import { etagFor } from './range.js';
 
 /**
@@ -50,7 +57,8 @@ async function io<T>(p: Promise<T>): Promise<T> {
   }
 }
 
-export const partName = (name: string) => `.${name}${UPLOAD_PART_MARKER}${randomBytes(6).toString('hex')}`;
+export const partName = (name: string) =>
+  `.${name}${UPLOAD_PART_MARKER}${randomBytes(6).toString('hex')}`;
 
 export interface ZipPlanEntry {
   abs: string;
@@ -86,7 +94,8 @@ export class FileService {
   async init(): Promise<void> {
     const sftp = await this.sftp();
     const home = this.ssh.home;
-    const expand = (r: string) => (r === '~' ? home : r.startsWith('~/') ? posix.join(home, r.slice(2)) : r);
+    const expand = (r: string) =>
+      r === '~' ? home : r.startsWith('~/') ? posix.join(home, r.slice(2)) : r;
     const real = async (r: string) => {
       try {
         return await sftp.realpath(normalizeInput(expand(r)));
@@ -97,7 +106,9 @@ export class FileService {
     };
     const roots = (await Promise.all(this.cfg.fsRoots.map(real))).filter((r): r is string => !!r);
     this.roots = [...new Set(roots)];
-    const safe = (await Promise.all(this.cfg.safeWriteRoots.map(real))).filter((r): r is string => !!r);
+    const safe = (await Promise.all(this.cfg.safeWriteRoots.map(real))).filter(
+      (r): r is string => !!r,
+    );
     this.safeRoots = [...new Set(safe)].filter((r) => insideAny(r, this.roots));
     const trash = normalizeInput(expand(this.cfg.trashDir));
     await this.mkdirp(trash, 0o700);
@@ -105,7 +116,8 @@ export class FileService {
   }
 
   resolve(input: unknown, mode: ResolveMode): Promise<string> {
-    if (this.roots.length === 0) throw new FsError(503, 'not_ready', 'File roots are not available yet');
+    if (this.roots.length === 0)
+      throw new FsError(503, 'not_ready', 'File roots are not available yet');
     return this.sftp().then((s) => resolvePath(input, this.roots, (p) => s.realpath(p), mode));
   }
 
@@ -223,7 +235,8 @@ export class FileService {
   async mkdir(input: unknown): Promise<string> {
     const p = await this.resolve(input, 'nofollow');
     const sftp = await this.sftp();
-    if (await io(sftp.exists(p))) throw new FsError(409, 'exists', 'Something with that name already exists');
+    if (await io(sftp.exists(p)))
+      throw new FsError(409, 'exists', 'Something with that name already exists');
     await io(sftp.mkdir(p));
     return p;
   }
@@ -231,7 +244,8 @@ export class FileService {
   async touch(input: unknown): Promise<string> {
     const p = await this.resolve(input, 'nofollow');
     const sftp = await this.sftp();
-    if (await io(sftp.exists(p))) throw new FsError(409, 'exists', 'Something with that name already exists');
+    if (await io(sftp.exists(p)))
+      throw new FsError(409, 'exists', 'Something with that name already exists');
     await io(sftp.open(p, 'wx').then((h) => sftp.close(h)));
     return p;
   }
@@ -271,12 +285,18 @@ export class FileService {
   }
 
   private guardTreeOp(from: string, to: string) {
-    if (this.isRoot(from)) throw new FsError(403, 'protected', 'This folder cannot be moved or deleted');
-    if (isInside(to, from)) throw new FsError(400, 'into_itself', 'Cannot put a folder inside itself');
+    if (this.isRoot(from))
+      throw new FsError(403, 'protected', 'This folder cannot be moved or deleted');
+    if (isInside(to, from))
+      throw new FsError(400, 'into_itself', 'Cannot put a folder inside itself');
   }
 
   /** Rename/move with conflict policy. Cross-filesystem moves fall back to copy + delete. */
-  async move(fromIn: unknown, toIn: unknown, policy: ConflictPolicy): Promise<{ from: string; to: string }> {
+  async move(
+    fromIn: unknown,
+    toIn: unknown,
+    policy: ConflictPolicy,
+  ): Promise<{ from: string; to: string }> {
     const from = await this.resolve(fromIn, 'nofollow');
     const to = await this.resolve(toIn, 'nofollow');
     if (from === to) return { from, to };
@@ -296,7 +316,8 @@ export class FileService {
     } catch (err) {
       // SSH_FX_FAILURE is what OpenSSH returns for EXDEV (different filesystem).
       if ((err as { code?: unknown }).code !== 4) throw mapSftpError(err);
-      if (await io(sftp.exists(to))) throw new HttpError(409, 'exists', 'Destination already exists');
+      if (await io(sftp.exists(to)))
+        throw new HttpError(409, 'exists', 'Destination already exists');
       const copied = await this.copyTree(from, to);
       const verify = await this.measure(to);
       if (verify.entries !== copied.entries || verify.bytes !== copied.bytes) {
@@ -307,10 +328,15 @@ export class FileService {
     }
   }
 
-  async copy(fromIn: unknown, toIn: unknown, policy: ConflictPolicy): Promise<{ from: string; to: string }> {
+  async copy(
+    fromIn: unknown,
+    toIn: unknown,
+    policy: ConflictPolicy,
+  ): Promise<{ from: string; to: string }> {
     const from = await this.resolve(fromIn, 'nofollow');
     const to = await this.resolve(toIn, 'nofollow');
-    if (isInside(to, from)) throw new FsError(400, 'into_itself', 'Cannot copy a folder into itself');
+    if (isInside(to, from))
+      throw new FsError(400, 'into_itself', 'Cannot copy a folder into itself');
     const target = await this.target(to, policy);
     try {
       await this.copyTree(from, target);
@@ -326,8 +352,10 @@ export class FileService {
     const sftp = await this.sftp();
     const budget = { entries: 0, bytes: 0 };
     const walk = async (s: string, d: string, depth: number): Promise<void> => {
-      if (++budget.entries > COPY_MAX_ENTRIES) throw new FsError(413, 'too_large', 'Too many entries to copy');
-      if (depth > COPY_MAX_DEPTH) throw new FsError(413, 'too_deep', 'Folder tree is too deep to copy');
+      if (++budget.entries > COPY_MAX_ENTRIES)
+        throw new FsError(413, 'too_large', 'Too many entries to copy');
+      if (depth > COPY_MAX_DEPTH)
+        throw new FsError(413, 'too_deep', 'Folder tree is too deep to copy');
       const st = await io(sftp.lstat(s));
       if (st.isSymbolicLink()) {
         await io(sftp.symlink(await io(sftp.readlink(s)), d));
@@ -374,7 +402,8 @@ export class FileService {
     }
     if (!insideAny(p, this.roots) && !this.isInTrash(p)) throw outsideRoots();
     const r = await this.ssh.exec(['rm', '-rf', '--', p], { timeoutMs: 10 * 60_000 });
-    if (r.code !== 0) throw new FsError(500, 'io_error', 'Could not remove all files (permission denied?)');
+    if (r.code !== 0)
+      throw new FsError(500, 'io_error', 'Could not remove all files (permission denied?)');
   }
 
   /* ---------------------------------------------------------------- reading */
@@ -418,7 +447,11 @@ export class FileService {
   async readText(input: unknown): Promise<TextResponse> {
     const { path, st } = await this.openForRead(input);
     if (st.size > this.cfg.maxEditBytes) {
-      throw new FsError(413, 'too_large', `File is larger than the ${this.cfg.maxEditBytes} byte edit limit`);
+      throw new FsError(
+        413,
+        'too_large',
+        `File is larger than the ${this.cfg.maxEditBytes} byte edit limit`,
+      );
     }
     const buf = await this.readAll(path, st.size);
     if (buf.includes(0)) throw new FsError(415, 'binary', 'This looks like a binary file');
@@ -457,7 +490,8 @@ export class FileService {
           const piece = chunk.subarray(off, off + WRITE_CHUNK);
           const at = total;
           total += piece.length;
-          if (total > o.maxBytes) throw new FsError(413, 'too_large', 'File is larger than allowed');
+          if (total > o.maxBytes)
+            throw new FsError(413, 'too_large', 'File is larger than allowed');
           inflight.push(io(sftp.write(handle, piece, at)));
           if (inflight.length >= WRITES_IN_FLIGHT) await inflight.shift();
         }
@@ -504,7 +538,11 @@ export class FileService {
     }
   }
 
-  async writeText(input: unknown, content: string, ifMatch: string | undefined): Promise<{ etag: string; path: string }> {
+  async writeText(
+    input: unknown,
+    content: string,
+    ifMatch: string | undefined,
+  ): Promise<{ etag: string; path: string }> {
     if (!ifMatch) throw new HttpError(428, 'precondition_required', 'If-Match header is required');
     const path = await this.resolve(input, 'follow');
     const sftp = await this.sftp();
@@ -512,10 +550,13 @@ export class FileService {
     if (!st.isFile()) throw new FsError(400, 'not_a_file', 'Not a regular file');
     const current = etagFor(st.size, st.mtime);
     if (ifMatch !== current) {
-      throw new HttpError(412, 'conflict', 'The file changed on the server since you opened it', { etag: current });
+      throw new HttpError(412, 'conflict', 'The file changed on the server since you opened it', {
+        etag: current,
+      });
     }
     const data = Buffer.from(content, 'utf8');
-    if (data.length > this.cfg.maxEditBytes) throw new FsError(413, 'too_large', 'Text is larger than the edit limit');
+    if (data.length > this.cfg.maxEditBytes)
+      throw new FsError(413, 'too_large', 'Text is larger than the edit limit');
     if (data.includes(0)) throw new FsError(415, 'binary', 'Refusing to save NUL bytes');
     await this.writeAtomic(path, [data], {
       mode: st.mode & 0o7777,
@@ -539,7 +580,8 @@ export class FileService {
     const dir = await this.resolve(dirIn, 'follow');
     const sftp = await this.sftp();
     const st = await io(sftp.stat(dir));
-    if (!st.isDirectory()) throw new FsError(400, 'not_a_directory', 'Upload target is not a folder');
+    if (!st.isDirectory())
+      throw new FsError(400, 'not_a_directory', 'Upload target is not a folder');
     const final = posix.join(dir, name);
     if (!insideAny(final, this.roots)) throw outsideRoots();
     if (declaredLength !== undefined && declaredLength > this.cfg.maxUploadBytes) {
@@ -555,7 +597,8 @@ export class FileService {
       maxBytes: this.cfg.maxUploadBytes,
       expectBytes: declaredLength,
       // Replacing never destroys data: the previous file goes to the trash first.
-      beforeRename: exists && this.trashMover ? async () => void (await this.trashMover!(final)) : undefined,
+      beforeRename:
+        exists && this.trashMover ? async () => void (await this.trashMover!(final)) : undefined,
     });
     return { path: final, bytes };
   }
@@ -576,16 +619,35 @@ export class FileService {
         const a = posix.join(abs, e.filename);
         const r = rel ? `${rel}/${e.filename}` : e.filename;
         if (e.attrs.isDirectory()) {
-          entries.push({ abs: a, rel: r, dir: true, size: 0, mtime: e.attrs.mtime, mode: e.attrs.mode & 0o7777 });
+          entries.push({
+            abs: a,
+            rel: r,
+            dir: true,
+            size: 0,
+            mtime: e.attrs.mtime,
+            mode: e.attrs.mode & 0o7777,
+          });
           await walk(a, r, depth + 1);
         } else if (e.attrs.isFile()) {
           bytes += e.attrs.size;
-          entries.push({ abs: a, rel: r, dir: false, size: e.attrs.size, mtime: e.attrs.mtime, mode: e.attrs.mode & 0o7777 });
+          entries.push({
+            abs: a,
+            rel: r,
+            dir: false,
+            size: e.attrs.size,
+            mtime: e.attrs.mtime,
+            mode: e.attrs.mode & 0o7777,
+          });
         }
         if (entries.length > this.cfg.zipMaxEntries) {
-          throw new FsError(413, 'too_large', `Folder has more than ${this.cfg.zipMaxEntries} entries`);
+          throw new FsError(
+            413,
+            'too_large',
+            `Folder has more than ${this.cfg.zipMaxEntries} entries`,
+          );
         }
-        if (bytes > this.cfg.zipMaxBytes) throw new FsError(413, 'too_large', 'Folder is larger than the zip limit');
+        if (bytes > this.cfg.zipMaxBytes)
+          throw new FsError(413, 'too_large', 'Folder is larger than the zip limit');
       }
     };
     await walk(root, '', 0);

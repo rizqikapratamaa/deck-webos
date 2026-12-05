@@ -11,8 +11,18 @@ describe('parseTmuxList', () => {
       '',
     ].join('\n');
     expect(parseTmuxList(out)).toEqual([
-      { id: '0123456789ab', createdAt: 1_700_000_000_000, attached: 1, lastActivity: 1_700_000_100_000 },
-      { id: 'ffffffffffff', createdAt: 1_700_000_200_000, attached: 0, lastActivity: 1_700_000_300_000 },
+      {
+        id: '0123456789ab',
+        createdAt: 1_700_000_000_000,
+        attached: 1,
+        lastActivity: 1_700_000_100_000,
+      },
+      {
+        id: 'ffffffffffff',
+        createdAt: 1_700_000_200_000,
+        attached: 0,
+        lastActivity: 1_700_000_300_000,
+      },
     ]);
   });
 });

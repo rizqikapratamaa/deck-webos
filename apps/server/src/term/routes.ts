@@ -1,7 +1,12 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { WebSocket } from 'ws';
 import type { ClientChannel } from 'ssh2';
-import { zTermCreateBody, zTermId, type TermClientControl, type TermServerControl } from '@deck/shared';
+import {
+  zTermCreateBody,
+  zTermId,
+  type TermClientControl,
+  type TermServerControl,
+} from '@deck/shared';
 import { auditReq, requireSession, requireSudo, type Services } from '../http/app.js';
 import { HttpError } from '../http/errors.js';
 import { TokenBucket } from '../auth/ratelimit.js';
@@ -22,7 +27,11 @@ export function termRoutes(s: Services): FastifyPluginAsync {
       const sess = requireSudo(req, s);
       zTermCreateBody.parse(req.body ?? {});
       const id = await g.create();
-      auditReq(s, req, { action: 'terminal.open', target: id, detail: { persistent: g.tmuxAvailable } });
+      auditReq(s, req, {
+        action: 'terminal.open',
+        target: id,
+        detail: { persistent: g.tmuxAvailable },
+      });
       return { id, ticket: g.issueTicket(id, sess.id), persistent: g.tmuxAvailable };
     });
 
@@ -30,7 +39,8 @@ export function termRoutes(s: Services): FastifyPluginAsync {
     app.post('/api/term/:id/ticket', async (req) => {
       const sess = requireSession(req);
       const id = zTermId.parse((req.params as { id: string }).id);
-      if (!g.isPending(id) && !(await g.exists(id))) throw new HttpError(404, 'not_found', 'Terminal session not found');
+      if (!g.isPending(id) && !(await g.exists(id)))
+        throw new HttpError(404, 'not_found', 'Terminal session not found');
       return { ticket: g.issueTicket(id, sess.id) };
     });
 
@@ -46,9 +56,15 @@ export function termRoutes(s: Services): FastifyPluginAsync {
       const sess = req.deck.session;
       const id = (req.params as { id: string }).id;
       const q = req.query as { ticket?: string; cols?: string; rows?: string };
-      const send = (m: TermServerControl) => socket.readyState === socket.OPEN && socket.send(JSON.stringify(m));
+      const send = (m: TermServerControl) =>
+        socket.readyState === socket.OPEN && socket.send(JSON.stringify(m));
       if (!sess || !zTermId.safeParse(id).success || !g.consumeTicket(q.ticket, id, sess.id)) {
-        auditReq(s, req, { action: 'terminal.attach', target: id, result: 'deny', detail: { reason: 'bad ticket' } });
+        auditReq(s, req, {
+          action: 'terminal.attach',
+          target: id,
+          result: 'deny',
+          detail: { reason: 'bad ticket' },
+        });
         socket.close(4403, 'forbidden');
         return;
       }
@@ -69,7 +85,8 @@ export function termRoutes(s: Services): FastifyPluginAsync {
         }
         if (isBinary) {
           if (!input.take('in', data.length)) {
-            if (!noticed) send({ t: 'notice', message: 'Input rate limit exceeded; some input was dropped.' });
+            if (!noticed)
+              send({ t: 'notice', message: 'Input rate limit exceeded; some input was dropped.' });
             noticed = true;
             return;
           }
@@ -85,11 +102,12 @@ export function termRoutes(s: Services): FastifyPluginAsync {
         } catch {
           return;
         }
-        if (msg.t === 'resize') ch.setWindow(clamp(msg.rows, 5, 200), clamp(msg.cols, 10, 500), 0, 0);
+        if (msg.t === 'resize')
+          ch.setWindow(clamp(msg.rows, 5, 200), clamp(msg.cols, 10, 500), 0, 0);
         else if (msg.t === 'ping') send({ t: 'pong' });
       };
       socket.on('message', handle);
-      let resumeTimer: NodeJS.Timeout | undefined;
+      let resumeTimer: NodeJS.Timeout | undefined = undefined; // set after attach; close may fire first
       socket.on('close', () => {
         closed = true;
         clearInterval(resumeTimer);
@@ -115,7 +133,11 @@ export function termRoutes(s: Services): FastifyPluginAsync {
       ch = channel;
       auditReq(s, req, { action: 'terminal.attach', target: id });
       send({ t: 'ready', persistent: g.tmuxAvailable });
-      if (!g.tmuxAvailable) send({ t: 'notice', message: 'tmux is not installed on the server: this session will not persist.' });
+      if (!g.tmuxAvailable)
+        send({
+          t: 'notice',
+          message: 'tmux is not installed on the server: this session will not persist.',
+        });
 
       let paused = false;
       resumeTimer = setInterval(() => {
@@ -133,7 +155,10 @@ export function termRoutes(s: Services): FastifyPluginAsync {
           channel.pause();
         }
       });
-      channel.stderr?.on('data', (d: Buffer) => socket.readyState === socket.OPEN && socket.send(d, { binary: true }));
+      channel.stderr?.on(
+        'data',
+        (d: Buffer) => socket.readyState === socket.OPEN && socket.send(d, { binary: true }),
+      );
       channel.on('close', () => {
         send({ t: 'exit', reason: 'The session ended' });
         socket.close(1000, 'ended');

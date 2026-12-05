@@ -12,21 +12,42 @@ const MAX_SUDO_FAILURES = 5;
 export function authRoutes(s: Services): FastifyPluginAsync {
   const cfg = s.config;
   const name = cookieName(cfg);
-  const loginByIp = new Backoff({ free: 3, baseMs: 1000, maxMs: 15 * 60_000, forgetMs: 3_600_000 }, s.now);
-  const loginByUser = new Backoff({ free: 3, baseMs: 1000, maxMs: 15 * 60_000, forgetMs: 3_600_000 }, s.now);
-  const sudoBySession = new Backoff({ free: 0, baseMs: 2000, maxMs: 5 * 60_000, forgetMs: 3_600_000 }, s.now);
+  const loginByIp = new Backoff(
+    { free: 3, baseMs: 1000, maxMs: 15 * 60_000, forgetMs: 3_600_000 },
+    s.now,
+  );
+  const loginByUser = new Backoff(
+    { free: 3, baseMs: 1000, maxMs: 15 * 60_000, forgetMs: 3_600_000 },
+    s.now,
+  );
+  const sudoBySession = new Backoff(
+    { free: 0, baseMs: 2000, maxMs: 5 * 60_000, forgetMs: 3_600_000 },
+    s.now,
+  );
 
   const setCookie = (reply: FastifyReply, token: string) =>
-    reply.setCookie(name, token, { httpOnly: true, secure: cfg.cookieSecure, sameSite: 'strict', path: '/' });
+    reply.setCookie(name, token, {
+      httpOnly: true,
+      secure: cfg.cookieSecure,
+      sameSite: 'strict',
+      path: '/',
+    });
   const clearCookie = (reply: FastifyReply) =>
-    reply.clearCookie(name, { httpOnly: true, secure: cfg.cookieSecure, sameSite: 'strict', path: '/' });
+    reply.clearCookie(name, {
+      httpOnly: true,
+      secure: cfg.cookieSecure,
+      sameSite: 'strict',
+      path: '/',
+    });
 
   const throttled = (reply: FastifyReply, ms: number) => {
     const sec = Math.ceil(ms / 1000);
     reply.header('Retry-After', String(sec));
-    return reply
-      .code(429)
-      .send({ error: 'rate_limited', message: `Too many attempts. Try again in ${sec} s.`, retryAfter: sec });
+    return reply.code(429).send({
+      error: 'rate_limited',
+      message: `Too many attempts. Try again in ${sec} s.`,
+      retryAfter: sec,
+    });
   };
 
   const plugin: FastifyPluginAsync = async (app) => {
@@ -58,7 +79,12 @@ export function authRoutes(s: Services): FastifyPluginAsync {
       const ip = req.deck.ip;
       const wait = Math.max(loginByIp.retryAfter(ip), loginByUser.retryAfter(body.username));
       if (wait > 0) {
-        auditReq(s, req, { action: 'auth.login', result: 'deny', user: body.username, detail: { reason: 'throttled' } });
+        auditReq(s, req, {
+          action: 'auth.login',
+          result: 'deny',
+          user: body.username,
+          detail: { reason: 'throttled' },
+        });
         return throttled(reply, wait);
       }
       const user = getUser(s.db, body.username);
@@ -83,7 +109,11 @@ export function authRoutes(s: Services): FastifyPluginAsync {
       }
       const { token } = s.sessions.create(user.username, ip, req.deck.ua);
       setCookie(reply, token);
-      auditReq(s, req, { action: 'auth.login', user: user.username, detail: { proxyUser: req.deck.proxyUser } });
+      auditReq(s, req, {
+        action: 'auth.login',
+        user: user.username,
+        detail: { proxyUser: req.deck.proxyUser },
+      });
       return { ok: true };
     });
 
@@ -115,7 +145,11 @@ export function authRoutes(s: Services): FastifyPluginAsync {
           s.sessions.revoke(sess.id);
           s.sockets.closeSession(sess.id, 4401, 'locked');
           clearCookie(reply);
-          auditReq(s, req, { action: 'session.revoke', result: 'deny', detail: { reason: 'sudo failures' } });
+          auditReq(s, req, {
+            action: 'session.revoke',
+            result: 'deny',
+            detail: { reason: 'sudo failures' },
+          });
           throw new HttpError(401, 'locked', 'Too many wrong passwords. Deck is locked.');
         }
         throw new HttpError(401, 'invalid_credentials', 'Wrong password');
@@ -123,7 +157,10 @@ export function authRoutes(s: Services): FastifyPluginAsync {
       sudoBySession.reset(sess.id);
       const token = s.sessions.enterSudo(sess);
       setCookie(reply, token);
-      auditReq(s, req, { action: 'sudo.enter', detail: { until: new Date(sess.sudoUntil!).toISOString() } });
+      auditReq(s, req, {
+        action: 'sudo.enter',
+        detail: { until: new Date(sess.sudoUntil!).toISOString() },
+      });
       return { sudoUntil: sess.sudoUntil };
     });
 

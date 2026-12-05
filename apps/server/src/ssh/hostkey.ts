@@ -10,7 +10,10 @@ export function fingerprintSha256(keyBlob: Buffer): string {
 }
 
 export function normalizeFingerprint(fp: string): string {
-  return fp.trim().replace(/^SHA256:/, '').replace(/=+$/, '');
+  return fp
+    .trim()
+    .replace(/^SHA256:/, '')
+    .replace(/=+$/, '');
 }
 
 export function fingerprintMatches(keyBlob: Buffer, expected: string): boolean {

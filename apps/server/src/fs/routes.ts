@@ -71,7 +71,11 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const to = await files.resolve(b.to, 'nofollow');
       requireWrite(req, from, to);
       const r = await files.move(from, to, b.onConflict);
-      auditReq(s, req, { action: 'fs.move', target: r.from, detail: { to: r.to, onConflict: b.onConflict } });
+      auditReq(s, req, {
+        action: 'fs.move',
+        target: r.from,
+        detail: { to: r.to, onConflict: b.onConflict },
+      });
       return { path: r.to };
     });
 
@@ -80,7 +84,11 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const to = await files.resolve(b.to, 'nofollow');
       requireWrite(req, to);
       const r = await files.copy(b.from, to, b.onConflict);
-      auditReq(s, req, { action: 'fs.copy', target: r.from, detail: { to: r.to, onConflict: b.onConflict } });
+      auditReq(s, req, {
+        action: 'fs.copy',
+        target: r.from,
+        detail: { to: r.to, onConflict: b.onConflict },
+      });
       return { path: r.to };
     });
 
@@ -111,12 +119,24 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const dir = await files.resolve(q.path, 'follow');
       requireWrite(req, dir);
       if (!String(req.headers['content-type'] ?? '').startsWith('application/octet-stream')) {
-        return reply.code(415).send({ error: 'bad_request', message: 'Send the file as application/octet-stream' });
+        return reply
+          .code(415)
+          .send({ error: 'bad_request', message: 'Send the file as application/octet-stream' });
       }
       const len = req.headers['content-length'] ? Number(req.headers['content-length']) : undefined;
       try {
-        const r = await files.upload(dir, q.name, q.overwrite === '1', req.raw, Number.isFinite(len) ? len : undefined);
-        auditReq(s, req, { action: 'fs.upload', target: r.path, detail: { bytes: r.bytes, overwrite: q.overwrite === '1' } });
+        const r = await files.upload(
+          dir,
+          q.name,
+          q.overwrite === '1',
+          req.raw,
+          Number.isFinite(len) ? len : undefined,
+        );
+        auditReq(s, req, {
+          action: 'fs.upload',
+          target: r.path,
+          detail: { bytes: r.bytes, overwrite: q.overwrite === '1' },
+        });
         return r;
       } catch (err) {
         auditReq(s, req, { action: 'fs.upload', target: posix.join(dir, q.name), result: 'fail' });
@@ -126,7 +146,12 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       }
     });
 
-    const sendRaw = async (req: FastifyRequest, reply: FastifyReply, path: string, download: boolean) => {
+    const sendRaw = async (
+      req: FastifyRequest,
+      reply: FastifyReply,
+      path: string,
+      download: boolean,
+    ) => {
       const { st } = await files.openForRead(path);
       const etag = etagFor(st.size, st.mtime);
       const name = posix.basename(path);
@@ -142,7 +167,13 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
         .header('Content-Type', disp.type)
         .header('Content-Disposition', contentDisposition(inline ? 'inline' : 'attachment', name));
       const h = req.headers;
-      if (notModified({ ifNoneMatch: h['if-none-match'], ifModifiedSince: h['if-modified-since'] }, etag, st.mtime)) {
+      if (
+        notModified(
+          { ifNoneMatch: h['if-none-match'], ifModifiedSince: h['if-modified-since'] },
+          etag,
+          st.mtime,
+        )
+      ) {
         return reply.code(304).send();
       }
       const ifRange = Array.isArray(h['if-range']) ? h['if-range'][0] : h['if-range'];
@@ -169,20 +200,31 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const { path } = zPathQuery.parse(q);
       const resolved = await files.resolve(path, 'follow');
       const download = q.download === '1';
-      if (download && !req.headers.range) auditReq(s, req, { action: 'fs.download', target: resolved });
+      if (download && !req.headers.range)
+        auditReq(s, req, { action: 'fs.download', target: resolved });
       return sendRaw(req, reply, resolved, download);
     });
 
     app.get('/api/fs/zip', async (req, reply) => {
       requireSession(req);
       const plan = await files.zipPlan(zPathQuery.parse(req.query).path);
-      auditReq(s, req, { action: 'fs.zip', target: plan.root, detail: { entries: plan.entries.length } });
+      auditReq(s, req, {
+        action: 'fs.zip',
+        target: plan.root,
+        detail: { entries: plan.entries.length },
+      });
       const sftp = await files.sftp();
       const zip = new yazl.ZipFile();
       for (const e of plan.entries) {
-        const opts = { mtime: new Date(e.mtime * 1000), mode: e.mode | (e.dir ? 0o040000 : 0o100000) };
+        const opts = {
+          mtime: new Date(e.mtime * 1000),
+          mode: e.mode | (e.dir ? 0o040000 : 0o100000),
+        };
         if (e.dir) zip.addEmptyDirectory(e.rel, opts);
-        else zip.addReadStreamLazy(e.rel, { ...opts, size: e.size }, (cb) => cb(null, sftp.raw.createReadStream(e.abs)));
+        else
+          zip.addReadStreamLazy(e.rel, { ...opts, size: e.size }, (cb) =>
+            cb(null, sftp.raw.createReadStream(e.abs)),
+          );
       }
       zip.end();
       const name = `${posix.basename(plan.root) || 'files'}.zip`;
@@ -208,11 +250,20 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       try {
         const ifMatch = req.headers['if-match'];
         const r = await files.writeText(p, content, Array.isArray(ifMatch) ? ifMatch[0] : ifMatch);
-        auditReq(s, req, { action: 'fs.write', target: r.path, detail: { bytes: Buffer.byteLength(content) } });
+        auditReq(s, req, {
+          action: 'fs.write',
+          target: r.path,
+          detail: { bytes: Buffer.byteLength(content) },
+        });
         reply.header('ETag', r.etag);
         return r;
       } catch (err) {
-        auditReq(s, req, { action: 'fs.write', target: p, result: 'fail', detail: { reason: (err as { code?: string }).code } });
+        auditReq(s, req, {
+          action: 'fs.write',
+          target: p,
+          result: 'fail',
+          detail: { reason: (err as { code?: string }).code },
+        });
         throw err;
       }
     });

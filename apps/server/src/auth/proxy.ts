@@ -79,13 +79,18 @@ function header(h: HeaderBag, name: string): string | undefined {
  * Decides the proxy identity for a request. `peer` is the socket's remote address,
  * never X-Forwarded-For.
  */
-export function resolveProxyIdentity(peer: string | undefined, headers: HeaderBag, cfg: ProxyTrustConfig): ProxyIdentity {
+export function resolveProxyIdentity(
+  peer: string | undefined,
+  headers: HeaderBag,
+  cfg: ProxyTrustConfig,
+): ProxyIdentity {
   if (cfg.devAuth) {
     return { ok: true, user: cfg.devAuth, email: null, groups: [] };
   }
   if (!ipInCidrs(peer, cfg.trustedProxyCidrs)) return { ok: false, reason: 'untrusted-peer' };
   const secret = header(headers, PROXY_SECRET_HEADER);
-  if (!cfg.proxySecret || !secret || !secretEquals(secret, cfg.proxySecret)) return { ok: false, reason: 'bad-secret' };
+  if (!cfg.proxySecret || !secret || !secretEquals(secret, cfg.proxySecret))
+    return { ok: false, reason: 'bad-secret' };
   const user = header(headers, 'remote-user')?.trim();
   if (!user) return { ok: false, reason: 'no-user' };
   if (!cfg.allowedUsers.includes(user)) return { ok: false, reason: 'user-not-allowed' };

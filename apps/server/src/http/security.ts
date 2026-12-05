@@ -62,7 +62,8 @@ export function securityHeaders(cfg: Config) {
     reply.header('Cross-Origin-Opener-Policy', 'same-origin');
     reply.header('Cross-Origin-Resource-Policy', 'same-origin');
     reply.header('X-Frame-Options', 'DENY');
-    if (req.url.startsWith('/api/') || req.url === '/healthz') reply.header('Cache-Control', 'no-store');
+    if (req.url.startsWith('/api/') || req.url === '/healthz')
+      reply.header('Cache-Control', 'no-store');
   };
 }
 

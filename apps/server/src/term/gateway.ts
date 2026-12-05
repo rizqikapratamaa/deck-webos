@@ -73,7 +73,12 @@ export class TerminalGateway {
 
   private async tmuxSessions(): Promise<TmuxSessionRow[]> {
     const r = await this.ssh.exec(
-      [...tmuxBase, 'list-sessions', '-F', '#{session_name}\t#{session_created}\t#{session_attached}\t#{session_activity}'],
+      [
+        ...tmuxBase,
+        'list-sessions',
+        '-F',
+        '#{session_name}\t#{session_created}\t#{session_attached}\t#{session_activity}',
+      ],
       { timeoutMs: 10_000 },
     );
     // Exit code 1 + "no server running" simply means there are no sessions.
@@ -103,10 +108,16 @@ export class TerminalGateway {
   async create(): Promise<string> {
     const count = (await this.list()).length + this.pendingCreates();
     if (count >= this.maxSessions) {
-      throw new HttpError(409, 'too_many_terminals', `At most ${this.maxSessions} terminal sessions; close one first`);
+      throw new HttpError(
+        409,
+        'too_many_terminals',
+        `At most ${this.maxSessions} terminal sessions; close one first`,
+      );
     }
     const id = randomBytes(6).toString('hex');
-    this.db.prepare('INSERT INTO terminals (id, created_at, last_detach_at) VALUES (?, ?, NULL)').run(id, this.now());
+    this.db
+      .prepare('INSERT INTO terminals (id, created_at, last_detach_at) VALUES (?, ?, NULL)')
+      .run(id, this.now());
     if (!this.tmuxAvailable) this.ephemeral.set(id, this.now());
     this.pending.set(id, this.now());
     return id;
@@ -115,7 +126,8 @@ export class TerminalGateway {
   /** Terminals created but not attached yet (tmux creates the session on first attach). */
   private pending = new Map<string, number>();
   private pendingCreates(): number {
-    for (const [id, at] of this.pending) if (this.now() - at > TICKET_TTL_MS * 2) this.pending.delete(id);
+    for (const [id, at] of this.pending)
+      if (this.now() - at > TICKET_TTL_MS * 2) this.pending.delete(id);
     return this.tmuxAvailable ? this.pending.size : 0;
   }
 
@@ -127,7 +139,11 @@ export class TerminalGateway {
     const t = randomBytes(32).toString('base64url');
     const n = this.now();
     for (const [k, v] of this.tickets) if (v.expires < n) this.tickets.delete(k);
-    this.tickets.set(createHash('sha256').update(t).digest('hex'), { termId, sessionId, expires: n + TICKET_TTL_MS });
+    this.tickets.set(createHash('sha256').update(t).digest('hex'), {
+      termId,
+      sessionId,
+      expires: n + TICKET_TTL_MS,
+    });
     return t;
   }
 
@@ -144,7 +160,10 @@ export class TerminalGateway {
     if (!ID_RE.test(id)) throw new HttpError(400, 'bad_request', 'Bad terminal id');
     const pty = { term: 'xterm-256color', cols, rows, width: 0, height: 0 };
     const ch = this.tmuxAvailable
-      ? await this.ssh.ptyExec([...tmuxBase, 'new-session', '-A', '-s', `${TMUX_SESSION_PREFIX}${id}`], pty)
+      ? await this.ssh.ptyExec(
+          [...tmuxBase, 'new-session', '-A', '-s', `${TMUX_SESSION_PREFIX}${id}`],
+          pty,
+        )
       : await this.ssh.shell(pty);
     this.pending.delete(id);
     let set = this.live.get(id);
@@ -158,7 +177,9 @@ export class TerminalGateway {
           this.ephemeral.delete(id);
           this.db.prepare('DELETE FROM terminals WHERE id = ?').run(id);
         } else {
-          this.db.prepare('UPDATE terminals SET last_detach_at = ? WHERE id = ?').run(this.now(), id);
+          this.db
+            .prepare('UPDATE terminals SET last_detach_at = ? WHERE id = ?')
+            .run(this.now(), id);
         }
       }
     });
@@ -172,7 +193,10 @@ export class TerminalGateway {
     this.db.prepare('DELETE FROM terminals WHERE id = ?').run(id);
     if (!this.tmuxAvailable) return this.ephemeral.delete(id);
     // `=name` makes tmux match the session name exactly.
-    const r = await this.ssh.exec([...tmuxBase, 'kill-session', '-t', `=${TMUX_SESSION_PREFIX}${id}`], { timeoutMs: 10_000 });
+    const r = await this.ssh.exec(
+      [...tmuxBase, 'kill-session', '-t', `=${TMUX_SESSION_PREFIX}${id}`],
+      { timeoutMs: 10_000 },
+    );
     return r.code === 0;
   }
 
@@ -184,9 +208,12 @@ export class TerminalGateway {
     if (!this.tmuxAvailable) return [];
     const sessions = await this.tmuxSessions();
     const detachRows = new Map(
-      (this.db.prepare('SELECT id, last_detach_at FROM terminals').all() as { id: string; last_detach_at: number | null }[]).map(
-        (r) => [r.id, r.last_detach_at],
-      ),
+      (
+        this.db.prepare('SELECT id, last_detach_at FROM terminals').all() as {
+          id: string;
+          last_detach_at: number | null;
+        }[]
+      ).map((r) => [r.id, r.last_detach_at]),
     );
     const t = this.now();
     const killed: string[] = [];

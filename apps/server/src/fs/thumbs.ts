@@ -1,5 +1,14 @@
 import { createHash } from 'node:crypto';
-import { mkdir, readdir, readFile, rename, stat, unlink, utimes, writeFile } from 'node:fs/promises';
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  stat,
+  unlink,
+  utimes,
+  writeFile,
+} from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { extName, THUMB_MAX_SOURCE_BYTES } from '@deck/shared';
@@ -41,7 +50,8 @@ export class ThumbService {
   /** Returns WebP bytes, or null when no thumbnail can be made (caller answers 204). */
   async get(input: unknown, size: number): Promise<Buffer | null> {
     const { path, st } = await this.files.openForRead(input);
-    if (!ThumbService.supported(path) || st.size > THUMB_MAX_SOURCE_BYTES || st.size === 0) return null;
+    if (!ThumbService.supported(path) || st.size > THUMB_MAX_SOURCE_BYTES || st.size === 0)
+      return null;
     const key = createHash('sha256').update(`${path}|${st.mtime}|${st.size}|${size}`).digest('hex');
     const file = join(this.dir, `${key}.webp`);
     try {
@@ -56,7 +66,11 @@ export class ThumbService {
     try {
       const src = await this.files.readAll(path, st.size);
       if (!magicMatches(mimeFor(path).type, src)) return null;
-      const out = await sharp(src, { limitInputPixels: LIMIT_INPUT_PIXELS, failOn: 'error', animated: false })
+      const out = await sharp(src, {
+        limitInputPixels: LIMIT_INPUT_PIXELS,
+        failOn: 'error',
+        animated: false,
+      })
         .timeout({ seconds: TIMEOUT_SECONDS })
         .rotate()
         .resize(size, size, { fit: 'inside', withoutEnlargement: true })

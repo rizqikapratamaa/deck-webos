@@ -7,7 +7,12 @@ import { ORIGIN, SKIP, startDeck, type Deck } from './harness.js';
 function attach(d: Deck, id: string, ticket: string) {
   const url = `${d.base.replace('http', 'ws')}/api/term/${id}?ticket=${encodeURIComponent(ticket)}&cols=100&rows=30`;
   const ws = new WebSocket(url, {
-    headers: { origin: ORIGIN, cookie: d.cookie, 'remote-user': 'qika', 'x-deck-proxy-secret': 's'.repeat(40) },
+    headers: {
+      origin: ORIGIN,
+      cookie: d.cookie,
+      'remote-user': 'qika',
+      'x-deck-proxy-secret': 's'.repeat(40),
+    },
   });
   let out = '';
   const control: unknown[] = [];
@@ -30,7 +35,8 @@ function attach(d: Deck, id: string, ticket: string) {
     async waitFor(re: RegExp, ms = 15_000) {
       const start = Date.now();
       while (!re.test(out)) {
-        if (Date.now() - start > ms) throw new Error(`timeout waiting for ${re}; got ${JSON.stringify(out.slice(-500))}`);
+        if (Date.now() - start > ms)
+          throw new Error(`timeout waiting for ${re}; got ${JSON.stringify(out.slice(-500))}`);
         await new Promise((r) => setTimeout(r, 100));
       }
     },
@@ -60,7 +66,10 @@ describe.skipIf(SKIP)('terminal gateway with tmux', () => {
 
   it('runs commands, survives a dropped WebSocket, then gets killed', async () => {
     await d.sudo();
-    const t = await d.json<TermCreated>('/api/term', { method: 'POST', json: { cols: 100, rows: 30 } });
+    const t = await d.json<TermCreated>('/api/term', {
+      method: 'POST',
+      json: { cols: 100, rows: 30 },
+    });
     expect(t.persistent).toBe(true);
 
     const a = attach(d, t.id, t.ticket);
@@ -75,10 +84,15 @@ describe.skipIf(SKIP)('terminal gateway with tmux', () => {
     a.ws.terminate(); // dropped connection, not a clean close
     await new Promise((r) => setTimeout(r, 1000));
     const list = await d.json<{ sessions: TermInfo[] }>('/api/term');
-    expect(list.sessions.find((s) => s.id === t.id)).toMatchObject({ attached: 0, persistent: true });
+    expect(list.sessions.find((s) => s.id === t.id)).toMatchObject({
+      attached: 0,
+      persistent: true,
+    });
 
     await d.json('/api/auth/sudo/drop', { method: 'POST' });
-    const { ticket } = await d.json<{ ticket: string }>(`/api/term/${t.id}/ticket`, { method: 'POST' });
+    const { ticket } = await d.json<{ ticket: string }>(`/api/term/${t.id}/ticket`, {
+      method: 'POST',
+    });
     const b = attach(d, t.id, ticket);
     await b.opened;
     b.send('echo "mark=$DECK_MARK"\r');
@@ -131,8 +145,17 @@ describe.skipIf(SKIP)('terminal gateway with tmux', () => {
     await a.opened;
     await d.json('/api/auth/logout', { method: 'POST' });
     expect(await a.closed).toBe(4401);
-    const actions = d.s.audit.query({ action: 'terminal.', pageSize: 100 }).rows.map((r) => r.action);
-    expect(actions).toEqual(expect.arrayContaining(['terminal.open', 'terminal.attach', 'terminal.detach', 'terminal.kill']));
+    const actions = d.s.audit
+      .query({ action: 'terminal.', pageSize: 100 })
+      .rows.map((r) => r.action);
+    expect(actions).toEqual(
+      expect.arrayContaining([
+        'terminal.open',
+        'terminal.attach',
+        'terminal.detach',
+        'terminal.kill',
+      ]),
+    );
     const all = JSON.stringify(d.s.audit.query({ pageSize: 500 }).rows);
     expect(all).not.toContain('persist-42'); // never keystrokes or output
   });

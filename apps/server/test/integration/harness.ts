@@ -50,7 +50,11 @@ export async function startDeck(env: Record<string, string> = {}): Promise<Deck>
     TRUSTED_PROXY_CIDRS: '127.0.0.1/32,::1/128',
     ...env,
   });
-  const s = createServices(config, { sshPrivateKey: readFileSync(stack.keyFile), proxySecret: SECRET }, silent);
+  const s = createServices(
+    config,
+    { sshPrivateKey: readFileSync(stack.keyFile), proxySecret: SECRET },
+    silent,
+  );
   upsertUser(s.db, 'qika', await hashPassword(PASSWORD));
   const app = await buildApp(s);
   s.ssh.start();
@@ -76,14 +80,20 @@ export async function startDeck(env: Record<string, string> = {}): Promise<Deck>
         headers.set('content-type', 'application/json');
         body = JSON.stringify(init.json);
       }
-      const res = await fetch(base + path, { ...init, headers, body, duplex: 'half' } as RequestInit);
+      const res = await fetch(base + path, {
+        ...init,
+        headers,
+        body,
+        duplex: 'half',
+      } as RequestInit);
       const set = res.headers.getSetCookie();
       for (const c of set) if (c.startsWith('deck_sid=')) deck.cookie = c.split(';')[0]!;
       return res;
     },
     async json(path, init) {
       const res = await deck.req(path, init);
-      if (!res.ok) throw new Error(`${init?.method ?? 'GET'} ${path} → ${res.status} ${await res.text()}`);
+      if (!res.ok)
+        throw new Error(`${init?.method ?? 'GET'} ${path} → ${res.status} ${await res.text()}`);
       return (await res.json()) as never;
     },
     async sudo() {
@@ -95,7 +105,10 @@ export async function startDeck(env: Record<string, string> = {}): Promise<Deck>
       s.db.close();
     },
   };
-  await deck.json('/api/auth/login', { method: 'POST', json: { username: 'qika', password: PASSWORD } });
+  await deck.json('/api/auth/login', {
+    method: 'POST',
+    json: { username: 'qika', password: PASSWORD },
+  });
   return deck;
 }
 

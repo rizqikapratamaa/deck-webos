@@ -60,7 +60,8 @@ export class Backoff {
 
   private gc(t: number) {
     if (this.entries.size < 10_000) return;
-    for (const [k, e] of this.entries) if (t - e.lastFailure > this.o.forgetMs) this.entries.delete(k);
+    for (const [k, e] of this.entries)
+      if (t - e.lastFailure > this.o.forgetMs) this.entries.delete(k);
   }
 }
 

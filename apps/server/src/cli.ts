@@ -89,7 +89,12 @@ async function main(argv: string[]): Promise<number> {
       if (err instanceof ConfigError) {
         console.error(err.message);
         try {
-          new AuditLog(openDb(dataDir())).append({ action: 'config.invalid', result: 'fail', user: 'cli', detail: { issues: err.issues } });
+          new AuditLog(openDb(dataDir())).append({
+            action: 'config.invalid',
+            result: 'fail',
+            user: 'cli',
+            detail: { issues: err.issues },
+          });
         } catch {
           /* ignore */
         }
@@ -117,13 +122,22 @@ async function main(argv: string[]): Promise<number> {
       }
       const r = upsertUser(db, username, await hashPassword(pw));
       const revoked = new SessionStore(db, { idleMs: 1, absoluteMs: 1, sudoMs: 1 }).revokeAll();
-      audit.append({ action: 'cli.user_set_password', user: 'cli', target: username, detail: { result: r, sessionsRevoked: revoked } });
+      audit.append({
+        action: 'cli.user_set_password',
+        user: 'cli',
+        target: username,
+        detail: { result: r, sessionsRevoked: revoked },
+      });
       console.log(`password ${r} for ${username}; ${revoked} session(s) signed out`);
       return 0;
     }
     case 'user:show': {
       const u = soleUser(db);
-      console.log(u ? `${u.username} (created ${new Date(u.created_at).toISOString()}, updated ${new Date(u.updated_at).toISOString()})` : 'no user yet: run user:set-password');
+      console.log(
+        u
+          ? `${u.username} (created ${new Date(u.created_at).toISOString()}, updated ${new Date(u.updated_at).toISOString()})`
+          : 'no user yet: run user:set-password',
+      );
       return 0;
     }
     case 'sessions:list': {
@@ -143,8 +157,17 @@ async function main(argv: string[]): Promise<number> {
     }
     case 'audit:verify': {
       const r = audit.verify();
-      audit.append({ action: 'cli.audit_verify', user: 'cli', result: r.ok ? 'ok' : 'fail', detail: { checked: r.checked } });
-      console.log(r.ok ? `audit chain OK (${r.checked} rows)` : `audit chain BROKEN at row ${r.firstBadId}: ${r.reason}`);
+      audit.append({
+        action: 'cli.audit_verify',
+        user: 'cli',
+        result: r.ok ? 'ok' : 'fail',
+        detail: { checked: r.checked },
+      });
+      console.log(
+        r.ok
+          ? `audit chain OK (${r.checked} rows)`
+          : `audit chain BROKEN at row ${r.firstBadId}: ${r.reason}`,
+      );
       return r.ok ? 0 : 1;
     }
     default:

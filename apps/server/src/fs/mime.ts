@@ -51,17 +51,44 @@ export const TEXT_EXTENSIONS = new Set(
 );
 
 /** Names without an extension that are text. */
-const TEXT_NAMES = new Set(['dockerfile', 'makefile', 'caddyfile', 'readme', 'license', 'authorized_keys', 'config']);
+const TEXT_NAMES = new Set([
+  'dockerfile',
+  'makefile',
+  'caddyfile',
+  'readme',
+  'license',
+  'authorized_keys',
+  'config',
+]);
 
 /** Formats we know but cannot preview (shown as "no preview, download"). */
-export const NO_PREVIEW_IMAGES = new Set(['heic', 'heif', 'raw', 'cr2', 'cr3', 'nef', 'arw', 'dng', 'orf', 'rw2', 'raf', 'tif', 'tiff', 'psd']);
+export const NO_PREVIEW_IMAGES = new Set([
+  'heic',
+  'heif',
+  'raw',
+  'cr2',
+  'cr3',
+  'nef',
+  'arw',
+  'dng',
+  'orf',
+  'rw2',
+  'raf',
+  'tif',
+  'tiff',
+  'psd',
+]);
 
 export function mimeFor(name: string): MimeInfo {
   const ext = extName(name);
   if (IMAGE[ext]) return { type: IMAGE[ext], kind: 'image' };
   if (VIDEO[ext]) return { type: VIDEO[ext], kind: 'video' };
   if (AUDIO[ext]) return { type: AUDIO[ext], kind: 'audio' };
-  if (TEXT_EXTENSIONS.has(ext) || (!ext && TEXT_NAMES.has(name.toLowerCase())) || name.startsWith('.')) {
+  if (
+    TEXT_EXTENSIONS.has(ext) ||
+    (!ext && TEXT_NAMES.has(name.toLowerCase())) ||
+    name.startsWith('.')
+  ) {
     return { type: 'text/plain; charset=utf-8', kind: 'text' };
   }
   return { type: 'application/octet-stream', kind: 'other' };
@@ -76,7 +103,8 @@ export function listingMime(name: string): string | null {
 /** Magic bytes for raster formats; SVG/text are not sniffed (they are sandboxed instead). */
 export function magicMatches(type: string, head: Buffer): boolean {
   const starts = (...b: number[]) => b.every((x, i) => head[i] === x);
-  const ascii = (off: number, s: string) => head.subarray(off, off + s.length).toString('latin1') === s;
+  const ascii = (off: number, s: string) =>
+    head.subarray(off, off + s.length).toString('latin1') === s;
   switch (type) {
     case 'image/jpeg':
       return starts(0xff, 0xd8, 0xff);
@@ -98,7 +126,10 @@ export function magicMatches(type: string, head: Buffer): boolean {
 }
 
 /** How /raw serves a file: inline only for allowlisted kinds whose bytes look right. */
-export function rawDisposition(name: string, head: Buffer | null): { type: string; inline: boolean } {
+export function rawDisposition(
+  name: string,
+  head: Buffer | null,
+): { type: string; inline: boolean } {
   const m = mimeFor(name);
   if (m.kind === 'other') return { type: 'application/octet-stream', inline: false };
   if (m.kind === 'image' && head && !magicMatches(m.type, head)) {

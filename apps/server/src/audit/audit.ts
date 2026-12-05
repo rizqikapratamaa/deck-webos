@@ -35,7 +35,9 @@ export function canonicalJson(v: unknown): string {
   return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(o[k])}`).join(',')}}`;
 }
 
-export function redact(detail: Record<string, unknown> | null | undefined): Record<string, unknown> | null {
+export function redact(
+  detail: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | null {
   if (!detail) return null;
   const walk = (v: unknown, depth: number): unknown => {
     if (depth > 4 || v === null || typeof v !== 'object') return v;
@@ -89,6 +91,7 @@ function toApi(r: DbRow): AuditRow {
     target: r.target,
     detail: r.detail ? (JSON.parse(r.detail) as Record<string, unknown>) : null,
     result: r.result,
+    hash: r.hash,
   };
 }
 
@@ -100,7 +103,9 @@ export class AuditLog {
     private readonly now: () => Date = () => new Date(),
   ) {
     const lastRow = db.prepare('SELECT hash FROM audit ORDER BY id DESC LIMIT 1');
-    const lastCheckpoint = db.prepare('SELECT last_hash FROM audit_checkpoints ORDER BY id DESC LIMIT 1');
+    const lastCheckpoint = db.prepare(
+      'SELECT last_hash FROM audit_checkpoints ORDER BY id DESC LIMIT 1',
+    );
     const seq = db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'audit'");
     const insert = db.prepare(
       `INSERT INTO audit (id, ts, user, ip, ua, action, target, detail, result, prev_hash, hash)
@@ -141,13 +146,17 @@ export class AuditLog {
     let prev = cp?.last_hash ?? GENESIS_HASH;
     let expectedId = (cp?.pruned_through ?? 0) + 1;
     let checked = 0;
+    const prunedThrough = cp?.pruned_through ?? null;
     const fail = (id: number | null, reason: string): AuditVerifyResult => ({
       ok: false,
       checked,
       firstBadId: id,
       reason,
+      prunedThrough,
     });
-    for (const r of this.db.prepare('SELECT * FROM audit ORDER BY id ASC').iterate() as Iterable<DbRow>) {
+    for (const r of this.db
+      .prepare('SELECT * FROM audit ORDER BY id ASC')
+      .iterate() as Iterable<DbRow>) {
       if (r.id !== expectedId) return fail(r.id, `row ${expectedId} is missing`);
       if (r.prev_hash !== prev) return fail(r.id, 'prev_hash does not link to the previous row');
       if (rowHash(prev, r) !== r.hash) return fail(r.id, 'row content does not match its hash');
@@ -155,11 +164,13 @@ export class AuditLog {
       expectedId++;
       checked++;
     }
-    const seq = (this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'audit'").get() as
-      | { seq: number }
-      | undefined)?.seq;
-    if (seq !== undefined && seq >= expectedId) return fail(expectedId, 'rows are missing at the end of the log');
-    return { ok: true, checked, firstBadId: null, reason: null };
+    const seq = (
+      this.db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'audit'").get() as
+        { seq: number } | undefined
+    )?.seq;
+    if (seq !== undefined && seq >= expectedId)
+      return fail(expectedId, 'rows are missing at the end of the log');
+    return { ok: true, checked, firstBadId: null, reason: null, prunedThrough };
   }
 
   /** Deletes rows older than `days`, keeping a checkpoint so the chain still verifies. */
@@ -181,7 +192,7 @@ export class AuditLog {
     const parts: string[] = [];
     const params: unknown[] = [];
     if (q.action) {
-      parts.push('action LIKE ? ESCAPE \'\\\'');
+      parts.push("action LIKE ? ESCAPE '\\'");
       params.push(`${q.action.replace(/[\\%_]/g, (m) => `\\${m}`)}%`);
     }
     if (q.result) {
@@ -190,7 +201,9 @@ export class AuditLog {
     }
     if (q.q) {
       const like = `%${q.q.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
-      parts.push("(target LIKE ? ESCAPE '\\' OR user LIKE ? ESCAPE '\\' OR ip LIKE ? ESCAPE '\\' OR detail LIKE ? ESCAPE '\\')");
+      parts.push(
+        "(target LIKE ? ESCAPE '\\' OR user LIKE ? ESCAPE '\\' OR ip LIKE ? ESCAPE '\\' OR detail LIKE ? ESCAPE '\\')",
+      );
       params.push(like, like, like, like);
     }
     if (q.from) {
@@ -208,7 +221,9 @@ export class AuditLog {
     const page = Number(q.page ?? 1);
     const pageSize = Number(q.pageSize ?? 50);
     const w = this.where(q);
-    const total = (this.db.prepare(`SELECT COUNT(*) AS n FROM audit ${w.sql}`).get(...w.params) as { n: number }).n;
+    const total = (
+      this.db.prepare(`SELECT COUNT(*) AS n FROM audit ${w.sql}`).get(...w.params) as { n: number }
+    ).n;
     const rows = this.db
       .prepare(`SELECT * FROM audit ${w.sql} ORDER BY id DESC LIMIT ? OFFSET ?`)
       .all(...w.params, pageSize, (page - 1) * pageSize) as DbRow[];

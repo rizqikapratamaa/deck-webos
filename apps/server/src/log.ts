@@ -11,7 +11,16 @@ export function loggerOptions(level: string): FastifyServerOptions['logger'] {
     level,
     base: { app: 'deck' },
     redact: {
-      paths: ['req.headers', 'headers', 'password', '*.password', 'token', '*.token', 'ticket', '*.ticket'],
+      paths: [
+        'req.headers',
+        'headers',
+        'password',
+        '*.password',
+        'token',
+        '*.token',
+        'ticket',
+        '*.ticket',
+      ],
       censor: '[redacted]',
     },
     serializers: {

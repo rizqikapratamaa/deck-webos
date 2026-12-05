@@ -67,9 +67,17 @@ describe('proxy trust (ADR-0004)', () => {
   });
 
   it('rejects forged identity headers from a non-proxy address', async () => {
-    const res = await app.inject({ url: '/api/auth/state', headers: proxy, remoteAddress: '203.0.113.5' });
+    const res = await app.inject({
+      url: '/api/auth/state',
+      headers: proxy,
+      remoteAddress: '203.0.113.5',
+    });
     expect(res.statusCode).toBe(403);
-    const fs = await app.inject({ url: '/api/fs/list?path=/', headers: proxy, remoteAddress: '203.0.113.5' });
+    const fs = await app.inject({
+      url: '/api/fs/list?path=/',
+      headers: proxy,
+      remoteAddress: '203.0.113.5',
+    });
     expect(fs.statusCode).toBe(403);
   });
 
@@ -79,7 +87,10 @@ describe('proxy trust (ADR-0004)', () => {
   });
 
   it('rejects users not in ALLOWED_USERS', async () => {
-    const res = await app.inject({ url: '/api/auth/state', headers: { ...proxy, 'remote-user': 'mallory' } });
+    const res = await app.inject({
+      url: '/api/auth/state',
+      headers: { ...proxy, 'remote-user': 'mallory' },
+    });
     expect(res.statusCode).toBe(403);
   });
 
@@ -98,7 +109,7 @@ describe('security headers (ADR-0013)', () => {
     const h = res.headers;
     expect(h['content-security-policy']).toContain("default-src 'self'");
     expect(h['content-security-policy']).toContain("script-src 'self'");
-    expect(h['content-security-policy']).toContain('connect-src \'self\' wss://deck.test');
+    expect(h['content-security-policy']).toContain("connect-src 'self' wss://deck.test");
     expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
     expect(h['strict-transport-security']).toBe('max-age=63072000; includeSubDomains');
     expect(h['x-content-type-options']).toBe('nosniff');
@@ -114,7 +125,12 @@ describe('security headers (ADR-0013)', () => {
 describe('login, CSRF, sessions (ADR-0005)', () => {
   it('requires X-Deck and the exact Origin on state-changing requests', async () => {
     const body = { username: 'qika', password: PASSWORD };
-    const noHeader = await app.inject({ method: 'POST', url: '/api/auth/login', headers: { ...proxy, origin: ORIGIN }, payload: body });
+    const noHeader = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      headers: { ...proxy, origin: ORIGIN },
+      payload: body,
+    });
     expect(noHeader.statusCode).toBe(403);
     const badOrigin = await app.inject({
       method: 'POST',
@@ -141,7 +157,10 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
       headers: { ...proxy, ...csrf },
       payload: { username: 'nobody', password: 'wrong' },
     });
-    expect(unknown.json()).toEqual({ error: 'invalid_credentials', message: 'Invalid credentials' });
+    expect(unknown.json()).toEqual({
+      error: 'invalid_credentials',
+      message: 'Invalid credentials',
+    });
   });
 
   it('issues a hardened __Host- cookie and unlocks the API', async () => {
@@ -164,21 +183,41 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
 
   it('gates terminals behind sudo mode, and sudo rotates the cookie', async () => {
     const cookie = await login();
-    const denied = await app.inject({ method: 'POST', url: '/api/term', headers: { ...proxy, ...csrf, cookie }, payload: {} });
+    const denied = await app.inject({
+      method: 'POST',
+      url: '/api/term',
+      headers: { ...proxy, ...csrf, cookie },
+      payload: {},
+    });
     expect(denied.statusCode).toBe(403);
     expect(denied.json()).toMatchObject({ error: 'sudo_required', sudoRequired: true });
 
-    const wrong = await app.inject({ method: 'POST', url: '/api/auth/sudo', headers: { ...proxy, ...csrf, cookie }, payload: { password: 'nope' } });
+    const wrong = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sudo',
+      headers: { ...proxy, ...csrf, cookie },
+      payload: { password: 'nope' },
+    });
     expect(wrong.statusCode).toBe(401);
 
-    const ok = await app.inject({ method: 'POST', url: '/api/auth/sudo', headers: { ...proxy, ...csrf, cookie }, payload: { password: PASSWORD } });
+    const ok = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sudo',
+      headers: { ...proxy, ...csrf, cookie },
+      payload: { password: PASSWORD },
+    });
     // The first failure triggered the stricter sudo backoff.
     expect([200, 429]).toContain(ok.statusCode);
   });
 
   it('enters sudo mode with a fresh cookie and invalidates the old one', async () => {
     const cookie = await login();
-    const ok = await app.inject({ method: 'POST', url: '/api/auth/sudo', headers: { ...proxy, ...csrf, cookie }, payload: { password: PASSWORD } });
+    const ok = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sudo',
+      headers: { ...proxy, ...csrf, cookie },
+      payload: { password: PASSWORD },
+    });
     expect(ok.statusCode).toBe(200);
     const next = cookieFrom(ok);
     expect(next).not.toBe(cookie);
@@ -186,7 +225,11 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
     expect(old.statusCode).toBe(401);
     const state = await app.inject({ url: '/api/auth/state', headers: { ...proxy, cookie: next } });
     expect(state.json().sudoUntil).toBeGreaterThan(Date.now());
-    const drop = await app.inject({ method: 'POST', url: '/api/auth/sudo/drop', headers: { ...proxy, ...csrf, cookie: next } });
+    const drop = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sudo/drop',
+      headers: { ...proxy, ...csrf, cookie: next },
+    });
     expect(drop.statusCode).toBe(200);
     const after = await app.inject({ url: '/api/auth/state', headers: { ...proxy, cookie: next } });
     expect(after.json().sudoUntil).toBeNull();
@@ -196,7 +239,12 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
     const cookie = await login();
     const row = s.sessions.list().at(-1)!;
     for (let i = 0; i < 4; i++) s.sessions.sudoFailed(row);
-    const res = await app.inject({ method: 'POST', url: '/api/auth/sudo', headers: { ...proxy, ...csrf, cookie }, payload: { password: 'bad' } });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/auth/sudo',
+      headers: { ...proxy, ...csrf, cookie },
+      payload: { password: 'bad' },
+    });
     expect(res.statusCode).toBe(401);
     expect(res.json().error).toBe('locked');
     const after = await app.inject({ url: '/api/audit', headers: { ...proxy, cookie } });
@@ -205,7 +253,11 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
 
   it('logout revokes the session', async () => {
     const cookie = await login();
-    await app.inject({ method: 'POST', url: '/api/auth/logout', headers: { ...proxy, ...csrf, cookie } });
+    await app.inject({
+      method: 'POST',
+      url: '/api/auth/logout',
+      headers: { ...proxy, ...csrf, cookie },
+    });
     const res = await app.inject({ url: '/api/audit', headers: { ...proxy, cookie } });
     expect(res.statusCode).toBe(401);
   });

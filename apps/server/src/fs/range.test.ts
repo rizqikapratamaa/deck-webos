@@ -36,8 +36,20 @@ describe('ETag and conditionals', () => {
   it('answers 304 conditions', () => {
     expect(notModified({ ifNoneMatch: etag }, etag, 1)).toBe(true);
     expect(notModified({ ifNoneMatch: '"other"' }, etag, 1)).toBe(false);
-    expect(notModified({ ifModifiedSince: new Date(2_000_000_000_000).toUTCString() }, etag, 1_700_000_000)).toBe(true);
-    expect(notModified({ ifModifiedSince: new Date(1_000_000_000_000).toUTCString() }, etag, 1_700_000_000)).toBe(false);
+    expect(
+      notModified(
+        { ifModifiedSince: new Date(2_000_000_000_000).toUTCString() },
+        etag,
+        1_700_000_000,
+      ),
+    ).toBe(true);
+    expect(
+      notModified(
+        { ifModifiedSince: new Date(1_000_000_000_000).toUTCString() },
+        etag,
+        1_700_000_000,
+      ),
+    ).toBe(false);
   });
   it('evaluates If-Range', () => {
     expect(ifRangeAllows(undefined, etag, 1)).toBe(true);
@@ -57,8 +69,14 @@ describe('raw content types', () => {
     expect(magicMatches('image/jpeg', Buffer.from([0xff, 0xd8, 0xff, 0xe0]))).toBe(true);
   });
   it('never serves HTML or scripts inline', () => {
-    expect(rawDisposition('x.html', null)).toEqual({ type: 'text/plain; charset=utf-8', inline: true });
-    expect(rawDisposition('x.exe', null)).toEqual({ type: 'application/octet-stream', inline: false });
+    expect(rawDisposition('x.html', null)).toEqual({
+      type: 'text/plain; charset=utf-8',
+      inline: true,
+    });
+    expect(rawDisposition('x.exe', null)).toEqual({
+      type: 'application/octet-stream',
+      inline: false,
+    });
     expect(rawDisposition('x.pdf', null).inline).toBe(false);
   });
   it('encodes any filename safely', () => {

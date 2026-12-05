@@ -136,13 +136,11 @@ export function Window({
     if (d) {
       e.preventDefault();
       if (e.shiftKey) {
-        useWm
-          .getState()
-          .dispatch({
-            type: 'resize',
-            id,
-            rect: { x: win.x, y: win.y, w: win.w + d[0]!, h: win.h + d[1]! },
-          });
+        useWm.getState().dispatch({
+          type: 'resize',
+          id,
+          rect: { x: win.x, y: win.y, w: win.w + d[0]!, h: win.h + d[1]! },
+        });
       } else {
         useWm.getState().dispatch({ type: 'move', id, x: win.x + d[0]!, y: win.y + d[1]! });
       }

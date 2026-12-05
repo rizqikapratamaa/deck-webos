@@ -15,10 +15,12 @@ export const MAX_PATH_LENGTH = 4096;
 
 export type ResolveMode = 'follow' | 'nofollow';
 
-export const outsideRoots = () => new FsError(403, 'outside_roots', 'Path is outside the allowed folders');
+export const outsideRoots = () =>
+  new FsError(403, 'outside_roots', 'Path is outside the allowed folders');
 
 export function normalizeInput(input: unknown): string {
-  if (typeof input !== 'string' || input.length === 0) throw new FsError(400, 'bad_path', 'Path is required');
+  if (typeof input !== 'string' || input.length === 0)
+    throw new FsError(400, 'bad_path', 'Path is required');
   if (input.length > MAX_PATH_LENGTH) throw new FsError(400, 'bad_path', 'Path is too long');
   if (input.includes('\0')) throw new FsError(400, 'bad_path', 'Path contains a NUL byte');
   if (!input.startsWith('/')) throw new FsError(400, 'bad_path', 'Path must be absolute');

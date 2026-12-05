@@ -42,12 +42,20 @@ const EnvSchema = z.object({
 
   SSH_HOST: z.string().min(1).default('host.docker.internal'),
   SSH_PORT: int(22, 1, 65535),
-  SSH_USER: z.string().min(1).regex(/^[a-z_][a-z0-9_.-]*\$?$/i, 'invalid user name'),
+  SSH_USER: z
+    .string()
+    .min(1)
+    .regex(/^[a-z_][a-z0-9_.-]*\$?$/i, 'invalid user name'),
   SSH_KEY_FILE: z.string().default('/run/secrets/deck_ssh_key'),
   SSH_HOST_KEY_SHA256: z
     .string()
     .min(1, 'SSH_HOST_KEY_SHA256 is required (host key pinning, no trust-on-first-use)')
-    .transform((s) => s.trim().replace(/^SHA256:/, '').replace(/=+$/, ''))
+    .transform((s) =>
+      s
+        .trim()
+        .replace(/^SHA256:/, '')
+        .replace(/=+$/, ''),
+    )
     .refine((s) => /^[A-Za-z0-9+/]{43}$/.test(s), 'must be an OpenSSH SHA256 fingerprint'),
 
   FS_ROOTS: list('~'),
@@ -149,14 +157,16 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (e.NODE_ENV === 'production') {
     if (origin.protocol !== 'https:') issues.push('ORIGIN must use https in production');
     if (!e.COOKIE_SECURE) issues.push('COOKIE_SECURE=false is not allowed in production');
-    if (e.TRUSTED_PROXY_CIDRS.length === 0) issues.push('TRUSTED_PROXY_CIDRS is required in production');
+    if (e.TRUSTED_PROXY_CIDRS.length === 0)
+      issues.push('TRUSTED_PROXY_CIDRS is required in production');
     if (e.ALLOWED_USERS.length === 0) issues.push('ALLOWED_USERS is required in production');
   }
   if (!devAuth && e.ALLOWED_USERS.length === 0) {
     issues.push('ALLOWED_USERS is required unless DEV_AUTH is used in development');
   }
   for (const cidr of e.TRUSTED_PROXY_CIDRS) {
-    if (!/^[0-9a-f:.]+\/\d{1,3}$/i.test(cidr)) issues.push(`TRUSTED_PROXY_CIDRS: invalid CIDR "${cidr}"`);
+    if (!/^[0-9a-f:.]+\/\d{1,3}$/i.test(cidr))
+      issues.push(`TRUSTED_PROXY_CIDRS: invalid CIDR "${cidr}"`);
   }
   const rootSpec = (r: string) => r === '~' || r.startsWith('~/') || r.startsWith('/');
   for (const r of [...e.FS_ROOTS, ...e.SAFE_WRITE_ROOTS, e.TRASH_DIR]) {

@@ -69,12 +69,18 @@ describe('normalizeInput', () => {
     expect(normalizeInput(input)).toBe(out);
   });
 
-  it.each([[''], ['relative/path'], ['./x'], ['~/x'], ['/a\0b'], [`/${'a'.repeat(5000)}`], [42], [null]])(
-    'rejects %j',
-    (input) => {
-      expect(() => normalizeInput(input)).toThrow(FsError);
-    },
-  );
+  it.each([
+    [''],
+    ['relative/path'],
+    ['./x'],
+    ['~/x'],
+    ['/a\0b'],
+    [`/${'a'.repeat(5000)}`],
+    [42],
+    [null],
+  ])('rejects %j', (input) => {
+    expect(() => normalizeInput(input)).toThrow(FsError);
+  });
 });
 
 describe('isInside', () => {
@@ -116,7 +122,9 @@ describe('resolvePath traversal', () => {
   });
 
   it('handles unicode names', async () => {
-    await expect(follow('/home/qika/ünï cødé/文件.txt')).resolves.toBe('/home/qika/ünï cødé/文件.txt');
+    await expect(follow('/home/qika/ünï cødé/文件.txt')).resolves.toBe(
+      '/home/qika/ünï cødé/文件.txt',
+    );
   });
 
   it('reports missing files inside roots as 404', async () => {
@@ -162,7 +170,9 @@ describe('resolvePath symlinks', () => {
   });
 
   it('creates new entries under a resolved parent', async () => {
-    await expect(nofollow('/home/qika/docs/new-file.txt')).resolves.toBe('/home/qika/docs/new-file.txt');
+    await expect(nofollow('/home/qika/docs/new-file.txt')).resolves.toBe(
+      '/home/qika/docs/new-file.txt',
+    );
     await expect(nofollow('/home/qika/inner/new.txt')).resolves.toBe('/home/qika/docs/new.txt');
     await denied(nofollow('/home/qika/missing-dir/new.txt'), 404);
   });

@@ -162,12 +162,15 @@ export function reducer(s: WmState, a: WmAction): WmState {
         }
       }
       const min = a.min ?? DEFAULT_MIN;
-      const size = a.size ?? { w: 760, h: 520 };
+      // New windows open fully on screen: shrink to the viewport, cascade, keep inside.
+      const vp = s.viewport;
+      const size = { w: Math.min(a.size?.w ?? 760, vp.w), h: Math.min(a.size?.h ?? 520, vp.h) };
       const n = s.windows.length % 8;
+      const inside = (v: number, max: number) => Math.max(0, Math.min(v, max));
       const rect = clampRect(
         {
-          x: Math.round((s.viewport.w - size.w) / 2) + (n - 3) * 28,
-          y: Math.max(0, Math.round((s.viewport.h - size.h) / 2.4) + (n - 3) * 28),
+          x: inside(Math.round((vp.w - size.w) / 2) + (n - 3) * 28, vp.w - size.w),
+          y: inside(Math.round((vp.h - size.h) / 2.4) + (n - 3) * 28, vp.h - size.h),
           ...size,
         },
         s.viewport,

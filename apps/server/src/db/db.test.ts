@@ -12,7 +12,14 @@ describe('openDb', () => {
       .all()
       .map((r) => (r as { name: string }).name);
     expect(tables).toEqual(
-      expect.arrayContaining(['audit', 'audit_checkpoints', 'sessions', 'settings', 'terminals', 'users']),
+      expect.arrayContaining([
+        'audit',
+        'audit_checkpoints',
+        'sessions',
+        'settings',
+        'terminals',
+        'users',
+      ]),
     );
   });
 });

@@ -126,7 +126,13 @@ export class SshManager extends EventEmitter<SshEvents> {
 
   private connect() {
     if (this.stopped) return;
-    this.setState(this.attempt === 0 ? 'connecting' : this.state === 'hostkey-mismatch' ? 'hostkey-mismatch' : 'reconnecting');
+    this.setState(
+      this.attempt === 0
+        ? 'connecting'
+        : this.state === 'hostkey-mismatch'
+          ? 'hostkey-mismatch'
+          : 'reconnecting',
+    );
     const c = new Client();
     this.client = c;
     let mismatch = false;
@@ -220,7 +226,10 @@ export class SshManager extends EventEmitter<SshEvents> {
   }
 
   private requireClient(): InstanceType<typeof Client> {
-    if (!this.client || (this.state !== 'connected' && this.state !== 'connecting' && this.state !== 'reconnecting')) {
+    if (
+      !this.client ||
+      (this.state !== 'connected' && this.state !== 'connecting' && this.state !== 'reconnecting')
+    ) {
       throw new SshUnavailableError(this.state);
     }
     return this.client;
@@ -286,7 +295,9 @@ export class SshManager extends EventEmitter<SshEvents> {
   /** Plain login shell (fallback when tmux is missing). */
   shell(pty: PseudoTtyOptions): Promise<ClientChannel> {
     const c = this.requireClient();
-    return new Promise((resolve, reject) => c.shell(pty, (err, ch) => (err ? reject(err) : resolve(ch))));
+    return new Promise((resolve, reject) =>
+      c.shell(pty, (err, ch) => (err ? reject(err) : resolve(ch))),
+    );
   }
 
   /** Waits for `connected`, up to `ms`. */

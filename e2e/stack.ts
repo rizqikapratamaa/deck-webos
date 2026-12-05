@@ -22,7 +22,10 @@ export interface StackInfo {
 }
 
 export function dockerAvailable(): boolean {
-  const r = spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], { stdio: 'ignore', timeout: 15_000 });
+  const r = spawnSync('docker', ['info', '--format', '{{.ServerVersion}}'], {
+    stdio: 'ignore',
+    timeout: 15_000,
+  });
   return r.status === 0;
 }
 
@@ -53,7 +56,10 @@ export function startStack(opts: { fresh?: boolean } = {}): StackInfo {
   const port = Number(process.env.DECK_FAKEHOST_PORT ?? 2222);
   const args = ['compose', '-f', COMPOSE, 'up', '-d', '--build', '--wait'];
   if (opts.fresh) args.push('--force-recreate');
-  execFileSync('docker', args, { stdio: ['ignore', 'ignore', 'inherit'], env: { ...process.env, DECK_FAKEHOST_PORT: String(port) } });
+  execFileSync('docker', args, {
+    stdio: ['ignore', 'ignore', 'inherit'],
+    env: { ...process.env, DECK_FAKEHOST_PORT: String(port) },
+  });
   return { host: '127.0.0.1', port, user: 'deck', ...keys };
 }
 

@@ -54,7 +54,11 @@ export function notModified(
 }
 
 /** If-Range: honour the Range only if the validator still matches. */
-export function ifRangeAllows(ifRange: string | undefined, etag: string, mtimeSec: number): boolean {
+export function ifRangeAllows(
+  ifRange: string | undefined,
+  etag: string,
+  mtimeSec: number,
+): boolean {
   if (!ifRange) return true;
   if (ifRange.startsWith('"') || ifRange.startsWith('W/')) return ifRange === etag;
   const d = Date.parse(ifRange);

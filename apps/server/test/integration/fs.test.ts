@@ -57,10 +57,15 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
 
   it('creates folders and files, renames with conflict policies', async () => {
     await d.json('/api/fs/mkdir', { method: 'POST', json: { path: `${HOME}/made` } });
-    expect((await d.req('/api/fs/mkdir', { method: 'POST', json: { path: `${HOME}/made` } })).status).toBe(409);
+    expect(
+      (await d.req('/api/fs/mkdir', { method: 'POST', json: { path: `${HOME}/made` } })).status,
+    ).toBe(409);
     await d.json('/api/fs/touch', { method: 'POST', json: { path: `${HOME}/made/a.txt` } });
     await d.json('/api/fs/touch', { method: 'POST', json: { path: `${HOME}/made/b.txt` } });
-    const conflict = await d.req('/api/fs/rename', { method: 'POST', json: { from: `${HOME}/made/a.txt`, to: `${HOME}/made/b.txt` } });
+    const conflict = await d.req('/api/fs/rename', {
+      method: 'POST',
+      json: { from: `${HOME}/made/a.txt`, to: `${HOME}/made/b.txt` },
+    });
     expect(conflict.status).toBe(409);
     const renamed = await d.json<{ path: string }>('/api/fs/rename', {
       method: 'POST',
@@ -74,31 +79,52 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
     expect(copied.path).toBe(`${HOME}/made/tree-copy`);
     const leaf = await d.req(`/api/fs/raw?path=${q(`${HOME}/made/tree-copy/a/b/leaf.txt`)}`);
     expect(await leaf.text()).toBe('x');
-    expect((await d.req('/api/fs/rename', { method: 'POST', json: { from: `${HOME}/tree`, to: `${HOME}/tree/a/inside` } })).status).toBe(400);
+    expect(
+      (
+        await d.req('/api/fs/rename', {
+          method: 'POST',
+          json: { from: `${HOME}/tree`, to: `${HOME}/tree/a/inside` },
+        })
+      ).status,
+    ).toBe(400);
   });
 
   it('refuses to rename or delete a root', async () => {
-    expect((await d.req('/api/fs/rename', { method: 'POST', json: { from: HOME, to: `${HOME}/x` } })).status).toBe(403);
-    expect((await d.req('/api/fs/entry', { method: 'DELETE', json: { path: HOME } })).status).toBe(403);
+    expect(
+      (await d.req('/api/fs/rename', { method: 'POST', json: { from: HOME, to: `${HOME}/x` } }))
+        .status,
+    ).toBe(403);
+    expect((await d.req('/api/fs/entry', { method: 'DELETE', json: { path: HOME } })).status).toBe(
+      403,
+    );
   });
 
   it('requires sudo for writes outside SAFE_WRITE_ROOTS', async () => {
-    const denied = await d.req('/api/fs/touch', { method: 'POST', json: { path: '/srv/shared/new.txt' } });
+    const denied = await d.req('/api/fs/touch', {
+      method: 'POST',
+      json: { path: '/srv/shared/new.txt' },
+    });
     expect(denied.status).toBe(403);
     expect(await denied.json()).toMatchObject({ sudoRequired: true });
     await d.sudo();
-    expect((await d.req('/api/fs/touch', { method: 'POST', json: { path: '/srv/shared/new.txt' } })).status).toBe(200);
+    expect(
+      (await d.req('/api/fs/touch', { method: 'POST', json: { path: '/srv/shared/new.txt' } }))
+        .status,
+    ).toBe(200);
     await d.json('/api/auth/sudo/drop', { method: 'POST' });
   });
 
   it('uploads atomically and refuses to overwrite without overwrite=1', async () => {
     const body = Buffer.alloc(300_000, 'a');
     const up = (overwrite = '0') =>
-      d.req(`/api/fs/upload?path=${q(`${HOME}/docs`)}&name=${q('up load ✓.bin')}&overwrite=${overwrite}`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/octet-stream' },
-        body,
-      });
+      d.req(
+        `/api/fs/upload?path=${q(`${HOME}/docs`)}&name=${q('up load ✓.bin')}&overwrite=${overwrite}`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/octet-stream' },
+          body,
+        },
+      );
     const r = await up();
     expect(r.status).toBe(200);
     expect(await r.json()).toMatchObject({ bytes: 300_000 });
@@ -175,7 +201,9 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
   });
 
   it('streams a range out of a large sparse file', async () => {
-    const r = await d.req(`/api/fs/raw?path=${q(`${HOME}/big-sparse.bin`)}`, { headers: { range: 'bytes=1073741824-1073741827' } });
+    const r = await d.req(`/api/fs/raw?path=${q(`${HOME}/big-sparse.bin`)}`, {
+      headers: { range: 'bytes=1073741824-1073741827' },
+    });
     expect(r.status).toBe(206);
     expect(Buffer.from(await r.arrayBuffer())).toEqual(Buffer.alloc(4));
   });
@@ -186,7 +214,9 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
     expect(fake.headers.get('content-disposition')).toMatch(/^attachment/);
     const svg = await d.req(`/api/fs/raw?path=${q(`${HOME}/Pictures/vector.svg`)}`);
     expect(svg.headers.get('content-type')).toBe('image/svg+xml');
-    expect(svg.headers.get('content-security-policy')).toBe("sandbox; default-src 'none'; style-src 'unsafe-inline'");
+    expect(svg.headers.get('content-security-policy')).toBe(
+      "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+    );
     const jpg = await d.req(`/api/fs/raw?path=${q(`${HOME}/Pictures/landscape.jpg`)}`);
     expect(jpg.headers.get('content-disposition')).toMatch(/^inline/);
   });
@@ -217,18 +247,25 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
     });
     expect(stale.status).toBe(412);
     expect(await stale.json()).toMatchObject({ error: 'conflict', etag: saved.etag });
-    expect((await d.json<TextResponse>(`/api/fs/text?path=${p}`)).content).toBe('version two — edited\n');
+    expect((await d.json<TextResponse>(`/api/fs/text?path=${p}`)).content).toBe(
+      'version two — edited\n',
+    );
     const st = await d.json<FsEntry>(`/api/fs/stat?path=${p}`);
     expect(st.mode).toBe(0o644);
   });
 
   it('refuses binary and oversized text', async () => {
-    expect((await d.req(`/api/fs/text?path=${q(`${HOME}/Pictures/landscape.jpg`)}`)).status).toBe(415);
+    expect((await d.req(`/api/fs/text?path=${q(`${HOME}/Pictures/landscape.jpg`)}`)).status).toBe(
+      415,
+    );
     expect((await d.req(`/api/fs/text?path=${q(`${HOME}/big-sparse.bin`)}`)).status).toBe(413);
   });
 
   it('reports permission errors from the host', async () => {
-    const r = await d.req('/api/fs/touch', { method: 'POST', json: { path: `${HOME}/locked/new.txt` } });
+    const r = await d.req('/api/fs/touch', {
+      method: 'POST',
+      json: { path: `${HOME}/locked/new.txt` },
+    });
     expect(r.status).toBe(403);
   });
 
@@ -236,8 +273,12 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
     const t = await d.req(`/api/fs/thumb?path=${q(`${HOME}/Pictures/landscape.jpg`)}&size=128`);
     expect(t.status).toBe(200);
     expect(t.headers.get('content-type')).toBe('image/webp');
-    expect((await d.req(`/api/fs/thumb?path=${q(`${HOME}/Pictures/phone.heic`)}`)).status).toBe(204);
-    expect((await d.req(`/api/fs/thumb?path=${q(`${HOME}/Pictures/not-really.png`)}`)).status).toBe(204);
+    expect((await d.req(`/api/fs/thumb?path=${q(`${HOME}/Pictures/phone.heic`)}`)).status).toBe(
+      204,
+    );
+    expect((await d.req(`/api/fs/thumb?path=${q(`${HOME}/Pictures/not-really.png`)}`)).status).toBe(
+      204,
+    );
   });
 
   it('searches by name with a bounded find', async () => {
@@ -250,7 +291,16 @@ describe.skipIf(SKIP)('files API against the fake host', () => {
   it('audits mutating operations with paths', async () => {
     const rows = d.s.audit.query({ action: 'fs.', pageSize: 200 }).rows;
     const actions = new Set(rows.map((r) => r.action));
-    for (const a of ['fs.mkdir', 'fs.touch', 'fs.move', 'fs.copy', 'fs.upload', 'fs.write', 'fs.zip']) expect(actions).toContain(a);
+    for (const a of [
+      'fs.mkdir',
+      'fs.touch',
+      'fs.move',
+      'fs.copy',
+      'fs.upload',
+      'fs.write',
+      'fs.zip',
+    ])
+      expect(actions).toContain(a);
     expect(rows.find((r) => r.action === 'fs.write')!.target).toBe(`${HOME}/docs/edit.txt`);
     expect(d.s.audit.verify().ok).toBe(true);
   });

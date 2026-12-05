@@ -58,7 +58,11 @@ declare module 'fastify' {
 }
 
 /** Routes reachable with a proxy identity but without a Deck session. */
-const SESSIONLESS = new Set(['GET /api/auth/state', 'POST /api/auth/login', 'POST /api/auth/logout']);
+const SESSIONLESS = new Set([
+  'GET /api/auth/state',
+  'POST /api/auth/login',
+  'POST /api/auth/logout',
+]);
 
 export function cookieName(cfg: Config): string {
   return cfg.cookieSecure ? SESSION_COOKIE_SECURE : SESSION_COOKIE_INSECURE;
@@ -89,7 +93,9 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
 
     if (!globalLimit.take(req.ip)) {
       reply.header('Retry-After', '5');
-      return reply.code(429).send({ error: 'rate_limited', message: 'Too many requests', retryAfter: 5 });
+      return reply
+        .code(429)
+        .send({ error: 'rate_limited', message: 'Too many requests', retryAfter: 5 });
     }
 
     // Layer A: proxy identity (ADR-0004). Headers are stripped no matter what.
@@ -131,7 +137,9 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
     }
     const key = `${req.method} ${req.url.split('?')[0]}`;
     if (!req.deck.session && !SESSIONLESS.has(key)) {
-      return reply.code(401).send({ error: 'locked', message: 'Deck is locked. Sign in to continue.' });
+      return reply
+        .code(401)
+        .send({ error: 'locked', message: 'Deck is locked. Sign in to continue.' });
     }
     if (req.deck.session && key !== 'GET /api/auth/state') s.sessions.touch(req.deck.session);
   });
@@ -141,12 +149,17 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
     if (err instanceof HttpError) {
       return reply.code(err.status).send({ error: err.code, message: err.message, ...err.extra });
     }
-    if (err instanceof FsError) return reply.code(err.status).send({ error: err.code, message: err.message });
+    if (err instanceof FsError)
+      return reply.code(err.status).send({ error: err.code, message: err.message });
     if (err instanceof ZodError) {
-      return reply.code(400).send({ error: 'bad_request', message: err.issues.map((i) => i.message).join('; ') });
+      return reply
+        .code(400)
+        .send({ error: 'bad_request', message: err.issues.map((i) => i.message).join('; ') });
     }
     if (err instanceof SshUnavailableError) {
-      return reply.code(503).send({ error: 'ssh_unavailable', message: 'The server connection is not available.' });
+      return reply
+        .code(503)
+        .send({ error: 'ssh_unavailable', message: 'The server connection is not available.' });
     }
     const status = (err as { statusCode?: number }).statusCode;
     if (status && status >= 400 && status < 500) {
@@ -157,7 +170,8 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
   });
 
   app.setNotFoundHandler((req, reply) => {
-    if (req.url.startsWith('/api/')) return reply.code(404).send({ error: 'not_found', message: 'Not found' });
+    if (req.url.startsWith('/api/'))
+      return reply.code(404).send({ error: 'not_found', message: 'Not found' });
     return reply.code(404).type('text/plain').send('Not found');
   });
 
@@ -178,11 +192,15 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
       setHeaders(res, path) {
         res.header(
           'Cache-Control',
-          path.includes('/assets/') ? 'public, max-age=31536000, immutable' : 'no-cache, no-transform',
+          path.includes('/assets/')
+            ? 'public, max-age=31536000, immutable'
+            : 'no-cache, no-transform',
         );
       },
     });
-    app.get('/', (_req, reply) => reply.header('Cache-Control', 'no-cache, no-transform').sendFile('index.html'));
+    app.get('/', (_req, reply) =>
+      reply.header('Cache-Control', 'no-cache, no-transform').sendFile('index.html'),
+    );
   } else {
     app.log.warn({ dir: cfg.staticDir }, 'web build not found; serving API only');
   }

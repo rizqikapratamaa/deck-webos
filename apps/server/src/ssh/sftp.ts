@@ -59,9 +59,7 @@ export interface Sftp {
 }
 
 function cb<T>(fn: (done: (err: unknown, v?: T) => void) => void): Promise<T> {
-  return new Promise((resolve, reject) =>
-    fn((err, v) => (err ? reject(err) : resolve(v as T))),
-  );
+  return new Promise((resolve, reject) => fn((err, v) => (err ? reject(err) : resolve(v as T))));
 }
 
 export function wrapSftp(s: SFTPWrapper): Sftp {
@@ -73,7 +71,10 @@ export function wrapSftp(s: SFTPWrapper): Sftp {
     readdir: (p) =>
       cb<{ filename: string; longname: string; attrs: Stats }[]>((d) =>
         s.readdir(p, (err, list) =>
-          d(err, list?.map((e) => ({ filename: e.filename, longname: e.longname, attrs: e.attrs }))),
+          d(
+            err,
+            list?.map((e) => ({ filename: e.filename, longname: e.longname, attrs: e.attrs })),
+          ),
         ),
       ),
     readlink: (p) => cb((d) => s.readlink(p, d)),

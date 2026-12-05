@@ -21,8 +21,11 @@ export class MonitorPoller {
   private listeners = new Set<Listener>();
   private timer: NodeJS.Timeout | null = null;
   private running = false;
-  private prev: { ts: number; cpu: { total: CpuTimes; cores: CpuTimes[] } | null; net: { rx: number; tx: number } } | null =
-    null;
+  private prev: {
+    ts: number;
+    cpu: { total: CpuTimes; cores: CpuTimes[] } | null;
+    net: { rx: number; tx: number };
+  } | null = null;
 
   constructor(
     private readonly ssh: SshManager,
@@ -57,7 +60,10 @@ export class MonitorPoller {
     if (this.running) return;
     this.running = true;
     try {
-      const r = await this.ssh.execConstant(MONITOR_COMMAND, { timeoutMs: 5000, maxBytes: 1024 * 1024 });
+      const r = await this.ssh.execConstant(MONITOR_COMMAND, {
+        timeoutMs: 5000,
+        maxBytes: 1024 * 1024,
+      });
       this.emit(this.frame(r.stdout.toString('utf8'), Date.now()));
     } catch {
       this.emit({ t: 'error', message: 'Could not read system stats from the server' });
@@ -76,7 +82,9 @@ export class MonitorPoller {
     if (prev && cpuNow && prev.cpu) {
       cpu = {
         total: cpuPercent(prev.cpu.total, cpuNow.total),
-        cores: cpuNow.cores.map((c, i) => (prev.cpu!.cores[i] ? cpuPercent(prev.cpu!.cores[i]!, c) : 0)),
+        cores: cpuNow.cores.map((c, i) =>
+          prev.cpu!.cores[i] ? cpuPercent(prev.cpu!.cores[i]!, c) : 0,
+        ),
       };
     }
     if (prev) {

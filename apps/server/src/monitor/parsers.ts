@@ -42,8 +42,12 @@ export function parseProcStat(text: string): { total: CpuTimes; cores: CpuTimes[
     const f = m[2]!.trim().split(/\s+/).map(Number);
     if (f.length < 4 || f.some((x) => !Number.isFinite(x))) continue;
     // user nice system idle iowait irq softirq steal (guest is already counted in user)
-    const [user = 0, nice = 0, system = 0, idle = 0, iowait = 0, irq = 0, softirq = 0, steal = 0] = f;
-    const t = { idle: idle + iowait, total: user + nice + system + idle + iowait + irq + softirq + steal };
+    const [user = 0, nice = 0, system = 0, idle = 0, iowait = 0, irq = 0, softirq = 0, steal = 0] =
+      f;
+    const t = {
+      idle: idle + iowait,
+      total: user + nice + system + idle + iowait + irq + softirq + steal,
+    };
     if (m[1] === '') total = t;
     else cores.push({ n: Number(m[1]), t });
   }
@@ -80,7 +84,11 @@ export function parseMeminfo(text: string): MemStats {
 
 export function parseLoadavg(text: string): [number, number, number] {
   const [a, b, c] = text.trim().split(/\s+/).map(Number);
-  return [a ?? 0, b ?? 0, c ?? 0].map((x) => (Number.isFinite(x) ? x : 0)) as [number, number, number];
+  return [a ?? 0, b ?? 0, c ?? 0].map((x) => (Number.isFinite(x) ? x : 0)) as [
+    number,
+    number,
+    number,
+  ];
 }
 
 export function parseUptime(text: string): number {

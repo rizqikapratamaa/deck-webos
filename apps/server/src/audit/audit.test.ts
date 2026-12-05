@@ -39,7 +39,13 @@ describe('AuditLog hash chain', () => {
     }[];
     expect(rows[0]!.prev_hash).toBe(GENESIS_HASH);
     expect(rows[1]!.prev_hash).toBe(rows[0]!.hash);
-    expect(log.verify()).toEqual({ ok: true, checked: 2, firstBadId: null, reason: null });
+    expect(log.verify()).toEqual({
+      ok: true,
+      checked: 2,
+      firstBadId: null,
+      reason: null,
+      prunedThrough: null,
+    });
   });
 
   it('blocks UPDATE with a trigger', () => {
@@ -94,7 +100,8 @@ describe('AuditLog hash chain', () => {
 
   it('filters and paginates', () => {
     const { log } = setup();
-    for (let i = 0; i < 7; i++) log.append({ action: i % 2 ? 'fs.upload' : 'auth.login', target: `/t${i}` });
+    for (let i = 0; i < 7; i++)
+      log.append({ action: i % 2 ? 'fs.upload' : 'auth.login', target: `/t${i}` });
     const p = log.query({ action: 'fs.', page: 1, pageSize: 2 });
     expect(p.total).toBe(3);
     expect(p.rows).toHaveLength(2);
