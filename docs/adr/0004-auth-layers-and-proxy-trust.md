@@ -73,3 +73,4 @@ The Authelia side (`policy: two_factor` for `deck.itsqika.com`, no bypass rules,
 - 2026-12-05: deviation from brief: `DEV_AUTH` is defined as a username standing in for Layer A only; Layer B is still required in development.
 - 2026-12-05: backoff formula corrected to `2^(n-4)` s to match `Backoff`; global bucket numbers stated; `Remote-Name` is stripped too and stripping happens on every request; "How to verify" names the tests that exist (auth is covered by `test/unit/http.test.ts` and the E2E auth and sudo specs; no `config.test.ts` or integration `auth.test.ts`).
 - 2026-12-05: `deploy/Caddyfile.snippet` strips client `Remote-*` headers with `request_header` before `forward_auth`; recorded in item 2.
+- 2026-12-05: the Deck password minimum is 8 characters (was 12), at the owner's request. Accepted because Authelia two-factor sits in front and login backoff limits online guessing; the cost is weaker resistance to offline cracking if the `deck-data` volume leaks.

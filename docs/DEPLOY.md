@@ -130,7 +130,7 @@ docker compose run --rm deck-app node apps/server/dist/cli.js config:check
 
 ## 8. Set the Deck password (server)
 
-Use at least 12 characters, and a different password from Authelia's.
+Use at least 8 characters (longer is better), and a different password from Authelia's.
 
 ```sh
 cd ~/infra/stacks/deck && docker compose exec -it deck-app node apps/server/dist/cli.js user:set-password qika

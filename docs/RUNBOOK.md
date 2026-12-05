@@ -46,7 +46,7 @@ Set or reset the Deck password (also the recovery path if you forgot it):
 docker compose exec -it deck-app node apps/server/dist/cli.js user:set-password qika
 ```
 
-Setting the password signs out every existing session. The minimum length is 12 characters. The change is audited.
+Setting the password signs out every existing session. The minimum length is 8 characters. The change is audited.
 
 ## Sessions
 
