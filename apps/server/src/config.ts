@@ -12,15 +12,16 @@ const bool = z
   .enum(['true', 'false', '1', '0', 'yes', 'no'])
   .transform((v) => v === 'true' || v === '1' || v === 'yes');
 
-const list = z
-  .string()
-  .default('')
-  .transform((s) =>
-    s
-      .split(',')
-      .map((x) => x.trim())
-      .filter(Boolean),
-  );
+const list = (def = '') =>
+  z
+    .string()
+    .default(def)
+    .transform((s) =>
+      s
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean),
+    );
 
 const int = (def: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
   z.coerce.number().int().min(min).max(max).default(def);
@@ -49,8 +50,8 @@ const EnvSchema = z.object({
     .transform((s) => s.trim().replace(/^SHA256:/, '').replace(/=+$/, ''))
     .refine((s) => /^[A-Za-z0-9+/]{43}$/.test(s), 'must be an OpenSSH SHA256 fingerprint'),
 
-  FS_ROOTS: list.default('~'),
-  SAFE_WRITE_ROOTS: list,
+  FS_ROOTS: list('~'),
+  SAFE_WRITE_ROOTS: list(),
   TRASH_DIR: z.string().default('~/.deck-trash'),
   MAX_UPLOAD_BYTES: int(20 * GiB, 1),
   MAX_EDIT_BYTES: int(2 * MiB, 1, 64 * MiB),
@@ -63,9 +64,9 @@ const EnvSchema = z.object({
   TERMINAL_MAX_SESSIONS: int(6, 1, 100),
   TERMINAL_ORPHAN_HOURS: num(24, 0),
 
-  TRUSTED_PROXY_CIDRS: list,
+  TRUSTED_PROXY_CIDRS: list(),
   PROXY_SHARED_SECRET_FILE: z.string().default('/run/secrets/deck_proxy_secret'),
-  ALLOWED_USERS: list,
+  ALLOWED_USERS: list(),
 
   AUDIT_RETENTION_DAYS: int(180, 1),
   THUMB_CACHE_MB: int(500, 1),
@@ -203,7 +204,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
 
 export function loadSecrets(cfg: Config, read: (p: string) => Buffer = readFileSync): Secrets {
   const issues: string[] = [];
-  let sshPrivateKey = Buffer.alloc(0);
+  let sshPrivateKey: Buffer = Buffer.alloc(0);
   try {
     sshPrivateKey = read(cfg.ssh.keyFile);
   } catch {

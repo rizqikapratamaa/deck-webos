@@ -205,8 +205,8 @@ export class AuditLog {
   }
 
   query(q: AuditQuery): AuditPage {
-    const page = q.page ?? 1;
-    const pageSize = q.pageSize ?? 50;
+    const page = Number(q.page ?? 1);
+    const pageSize = Number(q.pageSize ?? 50);
     const w = this.where(q);
     const total = (this.db.prepare(`SELECT COUNT(*) AS n FROM audit ${w.sql}`).get(...w.params) as { n: number }).n;
     const rows = this.db
