@@ -68,15 +68,16 @@ Residual risks, stated honestly:
 
 ## Where it lives
 
-`docs/SECURITY.md` (threat model, controls table, residual risks, incident checklist), `apps/server/src/log.ts` (redaction), `apps/server/src/config.ts` (secret files), plus the files named in each linked ADR.
+`docs/SECURITY.md` (threat model, controls table, residual risks, incident checklist), `apps/server/src/log.ts` (request serializer and redaction), `apps/server/src/config.ts` (secret files, `publicView`), plus the files named in each linked ADR.
 
 ## How to verify
 
-- `apps/server/src/log.test.ts`: secrets and contents never appear in log output.
-- `apps/server/src/auth/proxy.test.ts` and `apps/server/test/integration/auth.test.ts`: forged proxy headers from a non-proxy peer are rejected.
-- `e2e/tests/csp.spec.ts`: zero CSP violations and zero off-origin requests.
+- Review `apps/server/src/log.ts`: requests are logged as method and path only (no query string, no headers), and `password`, `token` and `ticket` keys are redacted. There is no `log.test.ts` yet.
+- `apps/server/src/auth/proxy.test.ts` and `apps/server/test/unit/http.test.ts`: forged proxy headers from a non-proxy peer are rejected.
+- `e2e/tests/csp.spec.ts` with the guard fixture in `e2e/fixtures.ts`: zero CSP violations and zero off-origin requests.
 - Review: `docs/SECURITY.md` controls table matches the table above.
 
 ## Changelog
 
 - 2026-12-05: Accepted.
+- 2026-12-05: "How to verify" names the tests that exist (`test/unit/http.test.ts`; no `log.test.ts` or integration `auth.test.ts`).

@@ -34,7 +34,7 @@ Files and directories that implement this decision.
 
 ## How to verify
 
-Test files and commands that prove the decision holds (unit `*.test.ts` next to the module, integration `apps/server/test/integration/<area>.test.ts`, e2e `e2e/tests/<area>.spec.ts`).
+Test files and commands that prove the decision holds (unit `*.test.ts` next to the module or in `apps/server/test/unit/`, integration `apps/server/test/integration/<area>.test.ts`, e2e `e2e/tests/<area>.spec.ts`).
 
 ## Changelog
 

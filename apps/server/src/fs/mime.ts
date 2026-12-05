@@ -126,12 +126,16 @@ export function magicMatches(type: string, head: Buffer): boolean {
 }
 
 /** How /raw serves a file: inline only for allowlisted kinds whose bytes look right. */
+/** Web documents and scripts: attachment even though the editor treats them as text (ADR-0006). */
+const ACTIVE_TEXT = new Set('html htm xml js mjs cjs jsx ts tsx vue svelte'.split(' '));
+
 export function rawDisposition(
   name: string,
   head: Buffer | null,
 ): { type: string; inline: boolean } {
   const m = mimeFor(name);
-  if (m.kind === 'other') return { type: 'application/octet-stream', inline: false };
+  if (m.kind === 'other' || (m.kind === 'text' && ACTIVE_TEXT.has(extName(name))))
+    return { type: 'application/octet-stream', inline: false };
   if (m.kind === 'image' && head && !magicMatches(m.type, head)) {
     return { type: 'application/octet-stream', inline: false };
   }

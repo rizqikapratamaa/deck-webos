@@ -133,6 +133,7 @@ async function main(argv: string[]): Promise<number> {
     }
     case 'user:show': {
       const u = soleUser(db);
+      audit.append({ action: 'cli.user_show', user: 'cli' });
       console.log(
         u
           ? `${u.username} (created ${new Date(u.created_at).toISOString()}, updated ${new Date(u.updated_at).toISOString()})`
@@ -142,6 +143,7 @@ async function main(argv: string[]): Promise<number> {
     }
     case 'sessions:list': {
       const store = new SessionStore(db, { idleMs: 1, absoluteMs: 1, sudoMs: 1 });
+      audit.append({ action: 'cli.sessions_list', user: 'cli' });
       for (const s of store.list()) {
         console.log(
           `${s.id}  ${s.user}  ip=${s.ip ?? '-'}  created=${new Date(s.createdAt).toISOString()}  last=${new Date(s.lastSeen).toISOString()}  expires=${new Date(s.expiresAt).toISOString()}${s.sudoUntil && s.sudoUntil > Date.now() ? '  SUDO' : ''}`,

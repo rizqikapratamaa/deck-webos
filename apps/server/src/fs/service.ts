@@ -514,8 +514,19 @@ export class FileService {
           await sftp.posixRename(tmp, final);
         } catch (err) {
           if ((err as Error).message?.includes('not supported')) {
-            await sftp.unlink(final).catch(() => undefined);
-            await io(sftp.rename(tmp, final));
+            // No atomic replace: keep the original aside until the new file is in place.
+            const old = posix.join(posix.dirname(final), `.${posix.basename(final)}.deck-old`);
+            const moved = await sftp.rename(final, old).then(
+              () => true,
+              () => false,
+            );
+            try {
+              await io(sftp.rename(tmp, final));
+            } catch (e) {
+              if (moved) await sftp.rename(old, final).catch(() => undefined);
+              throw e;
+            }
+            if (moved) await sftp.unlink(old).catch(() => undefined);
           } else {
             throw mapSftpError(err);
           }

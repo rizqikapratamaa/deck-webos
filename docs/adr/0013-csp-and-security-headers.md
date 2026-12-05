@@ -20,27 +20,30 @@ Deck serves host files from its own origin and runs a root-equivalent terminal. 
 
 **Headers on every response:**
 
-| Header                         | Value                                                                                                                                                                                                                                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Content-Security-Policy`      | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss://<host of ORIGIN>; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'` |
-| `Strict-Transport-Security`    | `max-age=63072000; includeSubDomains` (2 years)                                                                                                                                                                                                                                                    |
-| `X-Content-Type-Options`       | `nosniff`                                                                                                                                                                                                                                                                                          |
-| `Referrer-Policy`              | `no-referrer`                                                                                                                                                                                                                                                                                      |
-| `Permissions-Policy`           | every feature denied except those the UI uses (fullscreen for the viewer and media player, clipboard for the terminal), which are allowed for `self` only                                                                                                                                          |
-| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                                                                                                                                      |
-| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                                                                                                                                      |
+| Header                         | Value                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Content-Security-Policy`      | `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' wss://<host of ORIGIN>; font-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'` (`ws://` instead of `wss://` when `ORIGIN` is plain `http`, development only) |
+| `Strict-Transport-Security`    | `max-age=63072000; includeSubDomains` (2 years)                                                                                                                                                                                                                                                                                                                                                       |
+| `X-Content-Type-Options`       | `nosniff`                                                                                                                                                                                                                                                                                                                                                                                             |
+| `Referrer-Policy`              | `no-referrer`                                                                                                                                                                                                                                                                                                                                                                                         |
+| `Permissions-Policy`           | every feature denied except those the UI uses (fullscreen for the viewer and media player, picture-in-picture for the media player, clipboard read and write for the terminal), which are allowed for `self` only                                                                                                                                                                                     |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                                                                                                                                                                                                                                                                                                                                         |
+| `Cross-Origin-Resource-Policy` | `same-origin`                                                                                                                                                                                                                                                                                                                                                                                         |
+| `X-Frame-Options`              | `DENY` (for browsers that ignore `frame-ancestors`)                                                                                                                                                                                                                                                                                                                                                   |
 
-`/api/fs/raw` additionally sends `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'` (ADR-0006).
+`/api/fs/raw` and `/api/fs/zip` instead send `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'` (ADR-0006).
 
-**Why `style-src 'unsafe-inline'`.** xterm.js 6.0.0 creates `<style>` elements at runtime and offers no nonce option. In `node_modules/@xterm/xterm/lib/xterm.mjs`: the viewport sets `this._styleElement = ...createElement("style")`; the DOM renderer creates `this._dimensionsStyleElement` and, in `_injectCss`, `this._themeStyleElement`, both via `this._document.createElement("style")`. A CSP without `'unsafe-inline'` blocks those styles and breaks rendering. CodeMirror's `style-mod` (`node_modules/style-mod/src/style-mod.js`, `StyleSet` constructor around L117-127) uses `adoptedStyleSheets` only for roots without a `head` (shadow roots); for a normal document it creates a `<style>` element, which accepts a nonce (`EditorView.cspNonce`). Deck does not use that nonce: a nonce in `style-src` makes browsers ignore `'unsafe-inline'`, which xterm needs. Inline **scripts** stay forbidden.
+**Why `style-src 'unsafe-inline'`.** xterm.js 6.0.0 creates `<style>` elements at runtime and offers no nonce option. In `node_modules/@xterm/xterm/lib/xterm.mjs`: the viewport sets `this._styleElement = ...createElement("style")`; the DOM renderer creates `this._dimensionsStyleElement` and, in `_injectCss`, `this._themeStyleElement`, both via `this._document.createElement("style")`. A CSP without `'unsafe-inline'` blocks those styles and breaks rendering. React `style` attributes (window geometry, virtualized rows, viewer transforms, monitor bars) are inline styles too and are covered by the same keyword. CodeMirror's `style-mod` (`node_modules/style-mod/src/style-mod.js`, `StyleSet` constructor around L117-127) uses `adoptedStyleSheets` only for roots without a `head` (shadow roots); for a normal document it creates a `<style>` element, which accepts a nonce (`EditorView.cspNonce`). Deck does not use that nonce: a nonce in `style-src` makes browsers ignore `'unsafe-inline'`, which xterm needs. Inline **scripts** stay forbidden.
+
+**No runtime code generation.** zod 4 probes `new Function('')` to decide whether to JIT-compile schemas, which `script-src 'self'` reports as a violation. `packages/shared/src/api.ts` calls `z.config({ jitless: true })` before any schema is built, so the probe never runs in the browser or the server.
 
 `connect-src` lists `wss://<host>` explicitly because Safari has not always matched `'self'` to WebSocket URLs.
 
 **Caching:**
 
-- Vite content-hashed assets: `Cache-Control: public, max-age=31536000, immutable`.
-- HTML: `Cache-Control: no-cache, no-transform` (Cloudflare rewrites and caches HTML otherwise; all asset URLs are versioned).
-- `/api/*`: `Cache-Control: no-store`.
+- Vite content-hashed assets (`/assets/`): `Cache-Control: public, max-age=31536000, immutable`.
+- HTML and every other static file (manifest, icons): `Cache-Control: no-cache, no-transform` (Cloudflare rewrites and caches HTML otherwise; all asset URLs are versioned).
+- `/api/*` and `/healthz`: `Cache-Control: no-store`.
 
 **Rendering rule:** host data (names, paths, output) is rendered as text, never as HTML (ADR-0012). No inline scripts, no `eval`, no inline event handlers anywhere.
 
@@ -59,13 +62,17 @@ Deck serves host files from its own origin and runs a root-equivalent terminal. 
 
 ## Where it lives
 
-`apps/server/src/http/security.ts` (headers), `apps/server/src/http/static.ts` (cache headers), `apps/server/src/fs/routes.ts` (`/raw` CSP), `apps/web/index.html` (no inline script).
+`apps/server/src/http/security.ts` (headers), `apps/server/src/http/app.ts` (security hook on every request, static serving and cache headers), `apps/server/src/fs/routes.ts` (`/raw` and `/zip` CSP), `packages/shared/src/api.ts` (`jitless`), `apps/web/index.html` (no inline script).
 
 ## How to verify
 
-- `apps/server/src/http/security.test.ts`: every header present with the exact value; `no-store` on `/api`.
-- `e2e/tests/csp.spec.ts`: a fixture fails the test on any `securitypolicyviolation` event or console CSP error, and on any request to another origin, across all apps.
+- `apps/server/test/unit/http.test.ts` ("security headers"): CSP directives, HSTS, `nosniff`, `Referrer-Policy`, COOP, CORP, `Permissions-Policy`, `no-store` on `/api`, no CORS header. There is no `security.test.ts`.
+- `e2e/tests/csp.spec.ts`: headers on the app shell; Files, System Monitor, Audit Log and Settings open with no violation; no service worker; SVG and HTML polyglots served from `/raw` are sandboxed and run no script.
+- `e2e/fixtures.ts` (auto `guard` fixture): every E2E test fails on a `securitypolicyviolation` event, a console CSP error, or a request to another origin.
 
 ## Changelog
 
 - 2026-12-05: Accepted.
+- 2026-12-05: deviation from brief: `style-src 'self' 'unsafe-inline'` is kept because xterm.js injects `<style>` elements without nonce support and the React UI uses `style` attributes.
+- 2026-12-05: zod runs with `z.config({ jitless: true })` (`packages/shared/src/api.ts`) so its `Function()` probe never trips the CSP.
+- 2026-12-05: CSP table adds `manifest-src 'self'` and the `ws://` development case; `X-Frame-Options: DENY` and picture-in-picture documented; `/zip` carries the sandbox CSP; "Where it lives" and "How to verify" name files that exist (no `http/static.ts`, no `security.test.ts`).

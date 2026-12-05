@@ -19,10 +19,12 @@ describe('canonicalJson', () => {
 
 describe('redact', () => {
   it('masks secret-looking keys at any depth', () => {
-    expect(redact({ path: '/x', password: 'p', nested: { apiToken: 't', ok: 1 } })).toEqual({
+    expect(
+      redact({ path: '/x', password: 'p', nested: { apiToken: 't', keyFile: 'k', ok: 1 } }),
+    ).toEqual({
       path: '/x',
       password: '[redacted]',
-      nested: { apiToken: '[redacted]', ok: 1 },
+      nested: { apiToken: '[redacted]', keyFile: '[redacted]', ok: 1 },
     });
   });
 });

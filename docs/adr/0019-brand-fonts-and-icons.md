@@ -18,12 +18,12 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 
 ## Decision
 
-1. **Name and mark.** The product is "Deck". The mark is an original stacked-panels glyph drawn as SVG in this repo.
-2. **Derived icons.** `scripts/icons.mjs` (sharp) derives from the SVG: favicon, apple-touch icon 180 px, PWA icons 192 and 512 px, and a maskable 512 px icon. Run with `npm run icons`.
-3. **Fonts.** Inter (UI) and JetBrains Mono (terminal, editor) from `@fontsource/inter` and `@fontsource/jetbrains-mono`, OFL-1.1, latin subset woff2 only, bundled by Vite and served from Deck's origin. The OFL license texts are included in the repo (`docs/LICENSES.md`).
+1. **Name and mark.** The product is "Deck". The mark is an original stacked-panels glyph drawn as SVG in this repo (`brand/mark.svg`).
+2. **Derived icons.** `scripts/icons.mjs` (sharp) derives from the SVG, into `apps/web/public/`: `favicon.svg`, a 32 px PNG favicon, apple-touch icon 180 px, PWA icons 192 and 512 px, and a maskable 512 px icon with the mark inside the central 80 % safe zone. Run with `npm run icons`.
+3. **Fonts.** Inter (UI; weights 400, 500, 600) and JetBrains Mono (terminal, editor; weights 400, 700) from `@fontsource/inter` and `@fontsource/jetbrains-mono`, OFL-1.1, latin subset woff2 only, declared in `apps/web/src/styles/fonts.css`, bundled by Vite and served from Deck's origin. The OFL licence texts ship with the app as `/licenses/Inter-OFL.txt` and `/licenses/JetBrainsMono-OFL.txt` (`apps/web/public/licenses/`), and `docs/LICENSES.md` points to them.
 4. **Icons.** `lucide-react` (ISC), tree-shaken and bundled at build time.
-5. **Wallpapers.** 3 wallpapers generated with CSS; no image assets from third parties.
-6. **No OS or brand names.** UI text never uses names or marks of existing operating systems or products (for example "Finder", "Windows", Apple, Microsoft, Ubuntu). Apps are named by function: Files, Terminal, Monitor, Editor, Viewer, Media, Audit Log, Settings.
+5. **Wallpapers.** 3 wallpapers generated with CSS (`grid`, `dusk`, `plain` in `styles/base.css`); no image assets from third parties.
+6. **No OS or brand names.** UI text never uses names or marks of existing operating systems or products (for example "Finder", "Windows", Apple, Microsoft, Ubuntu). Apps are named by function: Files, Terminal, System Monitor, Text Editor, Image Viewer, Media Player, Audit Log, Settings.
 7. **Colors.** One accent color with WCAG AA contrast in both themes, defined in `tokens.css`.
 8. **No third-party origins** at runtime: enforced by CSP (`default-src 'self'`, ADR-0013) and by the E2E fixture that fails on any off-origin request.
 
@@ -41,11 +41,11 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 
 ## Where it lives
 
-`apps/web/public/` (mark SVG, generated icons, manifest), `scripts/icons.mjs`, `apps/web/src/styles/tokens.css`, `apps/web/src/main.tsx` (font imports), `docs/LICENSES.md`.
+`brand/mark.svg`, `apps/web/public/` (generated `favicon.svg` and `icons/`, manifest, `licenses/`), `scripts/icons.mjs`, `apps/web/src/styles/tokens.css`, `apps/web/src/styles/base.css` (wallpapers), `apps/web/src/styles/fonts.css` (imported by `apps/web/src/main.tsx`), `apps/web/src/apps/registry.ts` (app names, lucide icons), `docs/LICENSES.md`.
 
 ## How to verify
 
-- `e2e/tests/csp.spec.ts`: zero requests to other origins on every app.
+- `e2e/fixtures.ts` (`guard` fixture): every E2E test fails on a request to another origin; `e2e/tests/csp.spec.ts` opens Files, System Monitor, Audit Log and Settings under that guard.
 - `npm run icons` regenerates every derived icon from the committed SVG without network access.
 - `npm run licenses:check` (OFL-1.1 and ISC allowed).
 
@@ -53,3 +53,4 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 
 - 2026-12-05: Accepted.
 - 2026-12-05: deviation from brief: fonts come from the `@fontsource` packages rather than hand-subset files; only their latin woff2 files are bundled.
+- 2026-12-05: the mark lives in `brand/mark.svg`; generated files, font weights, OFL text location, wallpaper names and app titles match the code.

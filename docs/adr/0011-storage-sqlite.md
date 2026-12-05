@@ -18,12 +18,12 @@ Deck needs a small amount of durable state: one user, sessions, the audit log, s
 
 ## Decision
 
-1. SQLite through better-sqlite3 (synchronous API), database file under `DATA_DIR` (`/data`).
-2. On open: `journal_mode=WAL`, `foreign_keys=ON`, a `busy_timeout`.
-3. Migrations are an ordered array in code. `PRAGMA user_version` records how many are applied. An applied migration is never edited; changes are new migrations.
+1. SQLite through better-sqlite3 (synchronous API), database file `DATA_DIR/deck.db` (`/data/deck.db`); `DATA_DIR` is created with mode 0700 if missing.
+2. On open: `journal_mode=WAL`, `foreign_keys=ON`, `busy_timeout=5000`, `synchronous=NORMAL`.
+3. Migrations are an ordered array in code. `PRAGMA user_version` records how many are applied. An applied migration is never edited; changes are new migrations. Each migration runs in a transaction; a database newer than the build is refused.
 4. Tables:
-   - `users`: one row in phase 1 (username, argon2id hash, created_at).
-   - `sessions`: token_hash (PK, sha256), id (uuid), user, created_at, expires_at, last_seen, sudo_until, ip, user_agent.
+   - `users`: one row in phase 1 (username, pw_hash (argon2id), created_at, updated_at).
+   - `sessions`: token_hash (PK, sha256), id (uuid, unique), user (references `users`, `ON DELETE CASCADE`), created_at, expires_at, last_seen, sudo_until, sudo_failures, ip, user_agent.
    - `audit` and `audit_checkpoints` (ADR-0010).
    - `settings`: key/value for server-side preferences.
    - `terminals`: terminal id and detach time for the janitor (ADR-0008).
@@ -45,14 +45,15 @@ Deck needs a small amount of durable state: one user, sessions, the audit log, s
 
 ## Where it lives
 
-`apps/server/src/db/db.ts` (open, pragmas), `apps/server/src/db/migrations.ts`, `apps/server/src/settings/routes.ts`, `DATA_DIR` volume in `deploy/docker-compose.yml`.
+`apps/server/src/db/db.ts` (open, pragmas, `migrate`), `apps/server/src/db/migrations.ts`, `apps/server/src/settings/routes.ts` (`PUT /api/settings`: theme, wallpaper, font size), `DATA_DIR` volume in `deploy/docker-compose.yml`.
 
 ## How to verify
 
-- `apps/server/src/db/migrations.test.ts`: fresh database reaches the latest `user_version`; re-running is a no-op; pragmas set.
+- `apps/server/src/db/db.test.ts`: a fresh database reaches the latest `user_version`, `foreign_keys` is on and every table exists. Re-running migrations is not tested separately.
 - `apps/server/src/audit/audit.test.ts`: `UPDATE` on `audit` is rejected.
 
 ## Changelog
 
 - 2026-12-05: Accepted.
 - 2026-12-05: deviation from brief: added tables `audit_checkpoints` and `terminals`; no `thumb_index` table.
+- 2026-12-05: file name, pragmas and column lists match `db.ts` and `migrations.ts` (`updated_at`, `sudo_failures`); the test is `db/db.test.ts`, not `migrations.test.ts`.

@@ -160,7 +160,7 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const inline = disp.inline && !download;
       reply
         .header('Content-Security-Policy', RAW_CSP)
-        .header('Cache-Control', 'private, no-cache')
+        .header('Cache-Control', 'no-store')
         .header('ETag', etag)
         .header('Last-Modified', new Date(st.mtime * 1000).toUTCString())
         .header('Accept-Ranges', 'bytes')
@@ -273,7 +273,7 @@ export function fsRoutes(s: Services): FastifyPluginAsync {
       const q = zThumbQuery.parse(req.query);
       const buf = await s.thumbs.get(q.path, q.size);
       if (!buf) return reply.code(204).send();
-      reply.header('Content-Type', 'image/webp').header('Cache-Control', 'private, max-age=300');
+      reply.header('Content-Type', 'image/webp').header('Cache-Control', 'no-store');
       return reply.send(buf);
     });
 

@@ -58,11 +58,11 @@ When a feature conflicts with a security rule, the security rule wins and the tr
 
 ## Where it lives
 
-Whole repo. Entry points: `apps/server/src/index.ts`, `apps/web/src/App.tsx`, `apps/web/src/apps/*/`.
+Whole repo. Entry points: `apps/server/src/index.ts`, `apps/server/src/services.ts`, `apps/web/src/App.tsx`, `apps/web/src/apps/registry.ts` and `apps/web/src/apps/*/`.
 
 ## How to verify
 
-- `npm run test:e2e` covers each phase 1 app (e2e/tests/*.spec.ts).
+- `npm run test:e2e` (`e2e/tests/*.spec.ts`) covers the shell and Settings (`shell.spec.ts`), Files, Image Viewer, Text Editor, Terminal, System Monitor, Audit Log, trash, sudo gates, lock screen and the mobile layout. The Media Player has no E2E spec; the Range streaming it relies on is covered by `apps/server/test/integration/fs.test.ts`.
 - Review: no route, app or dependency exists for a non-goal listed above.
 
 ## Changelog
@@ -71,3 +71,4 @@ Whole repo. Entry points: `apps/server/src/index.ts`, `apps/web/src/App.tsx`, `a
 - 2026-12-05: deviation from brief: "Lock" is implemented as logout (session revoked) rather than a screen over a live session.
 - 2026-12-05: deviation from brief: `chmod` (optional in brief §4.3) is included in phase 1, behind sudo mode.
 - 2026-12-05: deviation from brief: the optional slower monitor interval on mobile data is not built.
+- 2026-12-05: "How to verify" now lists the E2E specs that exist; entry points updated to the committed files.

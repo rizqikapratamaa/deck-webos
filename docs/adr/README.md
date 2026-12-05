@@ -60,48 +60,66 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 
 Before changing a file, read the ADRs listed for it. If a file matches several globs, all listed ADRs apply. [0002](0002-threat-model-and-trust-boundaries.md) applies to every file.
 
-| Glob                                                                                     | ADRs                   |
-| ---------------------------------------------------------------------------------------- | ---------------------- |
-| `apps/server/src/ssh/**`                                                                 | 0003, 0002             |
-| `apps/server/src/auth/**`                                                                | 0004, 0005             |
-| `apps/server/src/http/app.ts`                                                            | 0004, 0005, 0013       |
-| `apps/server/src/http/security.ts`                                                       | 0013                   |
-| `apps/server/src/http/static.ts`                                                         | 0013, 0004             |
-| `apps/server/src/fs/{paths,service,routes,mime,range,upload,zip}.ts`                     | 0006                   |
-| `apps/server/src/fs/trash.ts`                                                            | 0007, 0006             |
-| `apps/server/src/fs/thumbs.ts`                                                           | 0018, 0006             |
-| `apps/server/src/term/**`                                                                | 0008, 0005             |
-| `apps/server/src/monitor/**`                                                             | 0009                   |
-| `apps/server/src/audit/**`                                                               | 0010                   |
-| `apps/server/src/db/**`                                                                  | 0011, 0010             |
-| `apps/server/src/config.ts`                                                              | 0003, 0004, 0005, 0016 |
-| `apps/server/src/cli.ts`                                                                 | 0004, 0005, 0010       |
-| `apps/server/src/log.ts`                                                                 | 0002                   |
-| `apps/server/src/index.ts`                                                               | 0016                   |
-| `apps/server/src/settings/**`                                                            | 0011, 0012             |
-| `packages/shared/**`                                                                     | 0006, 0008, 0012       |
-| `apps/web/src/{main.tsx,App.tsx}`, `apps/web/src/{wm,shell,stores,api}/**`               | 0012                   |
-| `apps/web/src/shell/MobileShell*`, `apps/web/src/lib/zoomGuard*`                         | 0014                   |
-| `apps/web/src/apps/files/**`                                                             | 0006, 0007, 0012       |
-| `apps/web/src/apps/{viewer,media}/**`                                                    | 0018, 0006             |
-| `apps/web/src/apps/editor/**`                                                            | 0006, 0012             |
-| `apps/web/src/apps/terminal/**`                                                          | 0008, 0014             |
-| `apps/web/src/apps/monitor/**`                                                           | 0009                   |
-| `apps/web/src/apps/audit/**`                                                             | 0010                   |
-| `apps/web/src/apps/settings/**`                                                          | 0005, 0012             |
-| `apps/web/src/styles/**`                                                                 | 0012, 0013, 0019       |
-| `apps/web/index.html`, `apps/web/public/**`                                              | 0013, 0014, 0019       |
-| `scripts/icons.mjs`                                                                      | 0019                   |
-| `scripts/licenses.mjs`, `package.json`, `**/package.json`, `package-lock.json`, `.npmrc` | 0017                   |
-| `scripts/fixtures.mjs`, `test-fixtures/**`                                               | 0015, 0009             |
-| `scripts/dev.mjs`                                                                        | 0015, 0004             |
-| `**/*.test.ts`, `**/vitest*.config.ts`, `apps/server/test/**`                            | 0015                   |
-| `e2e/**`                                                                                 | 0015                   |
-| `Dockerfile`, `deploy/**`                                                                | 0016                   |
-| `.github/workflows/**`                                                                   | 0015, 0017             |
-| `.github/dependabot.yml`                                                                 | 0017                   |
-| `docs/SECURITY.md`                                                                       | 0002                   |
-| `docs/AUTHELIA.md`                                                                       | 0004                   |
-| `docs/DEPLOY.md`, `docs/RUNBOOK.md`                                                      | 0016, 0003, 0004       |
-| `docs/TESTING.md`                                                                        | 0015                   |
-| `docs/LICENSES.md`                                                                       | 0017, 0019             |
+| Glob                                                                                                                    | ADRs                         |
+| ----------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `apps/server/src/ssh/**`                                                                                                | 0003, 0002                   |
+| `apps/server/src/auth/**`                                                                                               | 0004, 0005                   |
+| `apps/server/src/http/app.ts`                                                                                           | 0004, 0005, 0013             |
+| `apps/server/src/http/security.ts`                                                                                      | 0013, 0005                   |
+| `apps/server/src/http/{errors,sockets}.ts`                                                                              | 0005                         |
+| `apps/server/src/fs/{paths,service,routes,mime,range}.ts`                                                               | 0006                         |
+| `apps/server/src/fs/trash.ts`                                                                                           | 0007, 0006                   |
+| `apps/server/src/fs/thumbs.ts`                                                                                          | 0018, 0006                   |
+| `apps/server/src/term/**`                                                                                               | 0008, 0005                   |
+| `apps/server/src/monitor/**`                                                                                            | 0009                         |
+| `apps/server/src/audit/**`                                                                                              | 0010                         |
+| `apps/server/src/db/**`                                                                                                 | 0011, 0010                   |
+| `apps/server/src/config.ts`                                                                                             | 0003, 0004, 0005, 0016       |
+| `apps/server/src/cli.ts`                                                                                                | 0004, 0005, 0010             |
+| `apps/server/src/log.ts`                                                                                                | 0002                         |
+| `apps/server/src/index.ts`                                                                                              | 0016                         |
+| `apps/server/src/services.ts`                                                                                           | 0003, 0005, 0008, 0010, 0016 |
+| `apps/server/src/settings/**`                                                                                           | 0011, 0012                   |
+| `packages/shared/**`                                                                                                    | 0006, 0008, 0012             |
+| `packages/shared/src/api.ts`                                                                                            | 0013 (zod `jitless`)         |
+| `apps/web/src/{main.tsx,App.tsx}`, `apps/web/src/{wm,shell,stores,api,lib}/**`, `apps/web/src/apps/{registry,types}.ts` | 0012                         |
+| `apps/web/src/shell/{Desktop,Dock,Window}*`, `apps/web/src/lib/{hooks,zoomGuard}*`                                      | 0014                         |
+| `apps/web/src/apps/files/**`                                                                                            | 0006, 0007, 0012             |
+| `apps/web/src/apps/{viewer,media}/**`                                                                                   | 0018, 0006                   |
+| `apps/web/src/apps/editor/**`                                                                                           | 0006, 0012                   |
+| `apps/web/src/apps/terminal/**`                                                                                         | 0008, 0014                   |
+| `apps/web/src/apps/monitor/**`                                                                                          | 0009                         |
+| `apps/web/src/apps/audit/**`                                                                                            | 0010                         |
+| `apps/web/src/apps/settings/**`                                                                                         | 0005, 0012                   |
+| `apps/web/src/styles/**`                                                                                                | 0012, 0013, 0019             |
+| `apps/web/index.html`, `apps/web/public/**`                                                                             | 0013, 0014, 0019             |
+| `brand/**`, `scripts/icons.mjs`                                                                                         | 0019                         |
+| `scripts/licenses.mjs`, `package.json`, `**/package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`                      | 0017                         |
+| `scripts/fixtures.mjs`, `test-fixtures/**`                                                                              | 0015, 0009                   |
+| `scripts/dev.ts`                                                                                                        | 0015, 0004                   |
+| `**/*.test.ts`, `**/vitest*.config.ts`, `apps/server/test/**`                                                           | 0015                         |
+| `apps/server/test/unit/http.test.ts`                                                                                    | 0004, 0005, 0013             |
+| `e2e/**`                                                                                                                | 0015                         |
+| `e2e/fixtures.ts`, `e2e/tests/csp.spec.ts`                                                                              | 0013, 0019                   |
+| `e2e/stack.ts`, `e2e/fakehost/**`                                                                                       | 0015, 0003                   |
+| `e2e/tests/{auth,sudo}.spec.ts`                                                                                         | 0004, 0005                   |
+| `e2e/tests/{files,editor}.spec.ts`                                                                                      | 0006, 0012                   |
+| `e2e/tests/trash.spec.ts`                                                                                               | 0007                         |
+| `e2e/tests/terminal.spec.ts`                                                                                            | 0008                         |
+| `e2e/tests/monitor.spec.ts`                                                                                             | 0009                         |
+| `e2e/tests/audit.spec.ts`                                                                                               | 0010                         |
+| `e2e/tests/shell.spec.ts`                                                                                               | 0012                         |
+| `e2e/tests/mobile.spec.ts`                                                                                              | 0014                         |
+| `e2e/tests/viewer.spec.ts`                                                                                              | 0018                         |
+| `Dockerfile`, `deploy/**`                                                                                               | 0016                         |
+| `deploy/Caddyfile.snippet`                                                                                              | 0004, 0016                   |
+| `deploy/docker-compose.dev.yml`                                                                                         | 0015, 0016                   |
+| `.env.example`                                                                                                          | 0016, 0003, 0004, 0005       |
+| `.github/workflows/**`                                                                                                  | 0015, 0017                   |
+| `.github/workflows/ci.yml`                                                                                              | 0016 (container smoke test)  |
+| `.github/dependabot.yml`                                                                                                | 0017                         |
+| `docs/SECURITY.md`                                                                                                      | 0002                         |
+| `docs/AUTHELIA.md`                                                                                                      | 0004                         |
+| `docs/DEPLOY.md`, `docs/RUNBOOK.md`                                                                                     | 0016, 0003, 0004             |
+| `docs/TESTING.md`                                                                                                       | 0015                         |
+| `docs/LICENSES.md`                                                                                                      | 0017, 0019                   |

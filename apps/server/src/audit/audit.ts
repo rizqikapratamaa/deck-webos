@@ -23,7 +23,7 @@ export interface AuditEvent {
 }
 
 export const GENESIS_HASH = '0'.repeat(64);
-const SECRET_KEY = /pass|secret|token|cookie|authorization|private|ticket|key$/i;
+const SECRET_KEY = /pass|secret|token|cookie|authorization|private|ticket|key/i;
 
 export function canonicalJson(v: unknown): string {
   if (v === null || typeof v !== 'object') return JSON.stringify(v ?? null);
