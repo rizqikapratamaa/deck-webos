@@ -1,0 +1,236 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  overflow: auto;
+  background: var(--c-surface-1);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-6);
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+.statLabel {
+  color: var(--c-text-muted);
+  font-size: var(--text-xs);
+}
+.statValue {
+  font-size: var(--text-lg);
+  white-space: pre;
+}
+.status {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.conn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--c-text-muted);
+  font-size: var(--text-sm);
+}
+.dot {
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--c-text-faint);
+}
+.conn[data-kind='live'] .dot {
+  background: var(--c-ok);
+}
+.conn[data-kind='waiting'] .dot {
+  background: var(--c-danger);
+}
+.conn[data-kind='connecting'] .dot {
+  background: var(--c-warn);
+}
+
+.error {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: var(--c-danger-weak);
+  color: var(--c-danger);
+}
+.wait {
+  margin: var(--s-6) auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--s-3);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+  background: var(--c-surface-2);
+}
+.cardTitle {
+  margin: 0;
+  color: var(--c-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.big {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--text-sm);
+}
+
+.spark {
+  width: 100%;
+  height: var(--s-8);
+  border-bottom: 1px solid var(--c-border);
+}
+.spark polyline {
+  fill: none;
+  stroke: var(--c-accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+.bar {
+  flex: 1;
+  height: var(--s-2);
+  min-width: var(--s-12);
+  border-radius: var(--r-pill);
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width var(--dur-med) var(--ease);
+}
+[data-level='ok'] {
+  background: var(--c-accent);
+}
+[data-level='warn'] {
+  background: var(--c-warn);
+}
+[data-level='danger'] {
+  background: var(--c-danger);
+}
+
+/* Per-core bars: compact grid that stays readable with 64+ cores. */
+.cores {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--s-6), 1fr));
+  gap: var(--s-1);
+}
+.core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.coreBar {
+  position: relative;
+  width: 100%;
+  height: var(--s-8);
+  border-radius: var(--r-1);
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+.coreBar span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transition: height var(--dur-med) var(--ease);
+}
+.coreNum {
+  color: var(--c-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.table th,
+.table td {
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.table th {
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+.table .num {
+  text-align: right;
+}
+.cmd {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.use {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.sortBtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.sortBtn[aria-pressed='true'] {
+  color: var(--c-accent-fg);
+}
+
+.procHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.filter {
+  max-width: 260px;
+}
+
+/* Touch targets (ADR-0014). */
+.mobile .sortBtn,
+.mobile .status :global(.btn) {
+  min-height: var(--touch);
+  min-width: var(--touch);
+}
+.mobile .filter {
+  max-width: none;
+  min-height: var(--touch);
+}

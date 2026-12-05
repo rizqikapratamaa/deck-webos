@@ -1,0 +1,238 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--c-surface-1);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+}
+.tabs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: var(--s-1);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-radius: var(--r-2);
+  color: var(--c-text-muted);
+}
+.tab[data-active] {
+  background: var(--c-surface-1);
+  color: var(--c-text);
+  box-shadow: var(--shadow-1);
+}
+.tabLabel {
+  height: var(--control-h);
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.tabClose {
+  width: var(--s-6);
+  height: var(--s-6);
+  margin-right: var(--s-1);
+}
+
+.notice {
+  padding: var(--s-1) var(--s-3);
+  background: var(--c-warn-weak);
+  color: var(--c-warn);
+  font-size: var(--text-sm);
+}
+
+.stack {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+.panel[hidden] {
+  display: none;
+}
+.view {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.xterm {
+  flex: 1;
+  min-height: 0;
+  padding: var(--s-1) 0 0 var(--s-2);
+  overflow: hidden;
+}
+.xterm :global(.xterm) {
+  height: 100%;
+}
+
+.find {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-4);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--c-surface-glass);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-2);
+}
+.find :global(.input) {
+  width: 180px;
+}
+.count {
+  min-width: 64px;
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: var(--c-scrim);
+}
+.quiet {
+  background: transparent;
+  color: var(--c-text-muted);
+  pointer-events: none;
+}
+.card {
+  max-width: 360px;
+  padding: var(--s-4);
+  background: var(--c-surface-1);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-2);
+  text-align: center;
+}
+.card p {
+  margin: 0 0 var(--s-3);
+}
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+.empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+/* Mobile key bar (ADR-0014): above the touch overlay layer and the on-screen keyboard. */
+.keybar {
+  position: relative;
+  z-index: var(--z-hud);
+  display: flex;
+  gap: var(--s-1);
+  padding: var(--s-1) max(var(--s-1), env(safe-area-inset-right)) var(--s-1)
+    max(var(--s-1), env(safe-area-inset-left));
+  overflow-x: auto;
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  scrollbar-width: none;
+}
+.key {
+  flex: 1 0 auto;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  padding: 0 var(--s-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-2);
+  background: var(--c-surface-1);
+  color: var(--c-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.key[aria-pressed='true'] {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-text);
+}
+
+/* Session list */
+.tableWrap {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.table th,
+.table td {
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.table th {
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+.rowActions {
+  display: flex;
+  gap: var(--s-1);
+  justify-content: flex-end;
+}
+
+/* Touch targets (ADR-0014). */
+.mobile .tabLabel,
+.mobile .bar :global(.icon-btn),
+.mobile .card :global(.btn),
+.mobile .table :global(.btn),
+.mobile .find :global(.icon-btn) {
+  min-width: var(--touch);
+  min-height: var(--touch);
+}
+.mobile .tabClose {
+  width: var(--touch);
+  height: var(--touch);
+  margin: 0;
+}
+.mobile .find {
+  left: var(--s-2);
+  right: var(--s-2);
+}
+.mobile .find :global(.input) {
+  flex: 1;
+  width: auto;
+}
