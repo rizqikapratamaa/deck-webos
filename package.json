@@ -1,0 +1,53 @@
+{
+  "name": "deck-webos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Deck: a self-hosted, browser-based desktop UI for administering one Linux server over SSH.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <27"
+  },
+  "workspaces": [
+    "packages/shared",
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "setup": "npm rebuild --ignore-scripts=false better-sqlite3 argon2 sharp",
+    "build": "npm run build -w @deck/shared && npm run build -w @deck/server && npm run build -w @deck/web",
+    "typecheck": "tsc -b packages/shared apps/server && tsc -p apps/web --noEmit && tsc -p e2e --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:integration": "vitest run --config apps/server/vitest.integration.config.ts",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "dev": "node scripts/dev.mjs",
+    "cli": "tsx apps/server/src/cli.ts",
+    "icons": "node scripts/icons.mjs",
+    "fixtures": "node scripts/fixtures.mjs",
+    "licenses": "node scripts/licenses.mjs",
+    "licenses:check": "node scripts/licenses.mjs --check",
+    "audit:prod": "npm audit --omit=dev --audit-level=high"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "22.20.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/ssh2": "1.15.6",
+    "@types/yazl": "3.3.1",
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}
