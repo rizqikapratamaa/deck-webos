@@ -42,7 +42,6 @@ deck.itsqika.com {
 	}
 
 	reverse_proxy deck-app:3000 {
-		header_up -X-Deck-Proxy-Secret
 		header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
 		header_up X-Forwarded-For {client_ip}
 		flush_interval -1
@@ -55,7 +54,7 @@ deck.itsqika.com {
 ```
 
 - The `request_header -Remote-*` lines drop any identity header a client sends, so only Authelia's answer can set one.
-- `header_up -X-Deck-Proxy-Secret` drops a client-sent copy before Caddy adds the real one.
+- `header_up X-Deck-Proxy-Secret …` sets the header, replacing any copy the client sent. Do not add a `header_up -X-Deck-Proxy-Secret` line: Caddy applies deletions after sets, so it would remove the real secret and every request would get 403 (`bad-secret`).
 - `uri /api/authz/forward-auth` is the forward-auth endpoint of Authelia 4.38 and later. If the infra repo runs an older Authelia, use `/api/verify?rd=https://auth.itsqika.com/` instead.
 - `authelia:9091` is the Authelia container's name and port on the `web` network. Adjust it if the infra repo names it differently.
 - The global `trusted_proxies` and `client_ip_headers CF-Connecting-IP` options (in the snippet) make `{client_ip}` the real visitor address. Deck uses it for rate limits and the audit log. Deck sets Fastify's `trustProxy` to `TRUSTED_PROXY_CIDRS`, so it believes `X-Forwarded-For` only from Caddy.

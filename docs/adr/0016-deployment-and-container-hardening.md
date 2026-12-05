@@ -82,3 +82,4 @@ Rollback: deploy the previous commit with the same two steps. Base image updates
 - 2026-12-05: deviation from brief: the runtime image contains only the server's production dependencies, and npm, npx and corepack are removed from it.
 - 2026-12-05: the Caddy snippet strips client `Remote-User`, `Remote-Groups`, `Remote-Email` and `Remote-Name` with `request_header` before `forward_auth`, and copies `Remote-Name` too.
 - 2026-12-05: Compose limits, the dev Compose file, all startup refusals and the shutdown order documented; "How to verify" names the CI smoke test (no `config.test.ts`).
+- 2026-12-05: `deploy/Caddyfile.snippet` no longer has `header_up -X-Deck-Proxy-Secret`. Caddy applies header deletions after sets, so that line removed the real secret and Deck answered 403 `bad-secret` to every request; the plain `header_up` set already replaces a client-sent copy.

@@ -32,8 +32,8 @@ deck.itsqika.com {
 	}
 
 	reverse_proxy deck-app:3000 {
-		# Never pass client-supplied identity or secret headers through.
-		header_up -X-Deck-Proxy-Secret
+		# Setting replaces any client-sent copy. No `-X-Deck-Proxy-Secret` line: Caddy runs
+		# header deletions after sets, so it would drop the real secret (403 bad-secret).
 		header_up X-Deck-Proxy-Secret {$DECK_PROXY_SECRET}
 		header_up X-Forwarded-For {client_ip}
 		# Terminal and monitor WebSockets stay open; uploads and downloads can be long.
