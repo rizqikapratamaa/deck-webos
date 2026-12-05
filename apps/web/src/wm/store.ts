@@ -59,10 +59,26 @@ useWm.subscribe((s) => {
   }, 300);
 });
 
+/** Close guards: return false to keep the window open (the app then asks and calls wm.close). */
+const closeGuards = new Map<string, () => boolean>();
+
 /** Imperative helpers for components and apps. */
 export const wm = {
   open: (a: OpenArgs) => useWm.getState().dispatch({ type: 'open', ...a }),
-  close: (id: string) => useWm.getState().dispatch({ type: 'close', id }),
+  /** Closes unconditionally (apps call this after their own confirmation). */
+  close: (id: string) => {
+    closeGuards.delete(id);
+    useWm.getState().dispatch({ type: 'close', id });
+  },
+  /** What the shell's close buttons call: asks the window's guard first. */
+  requestClose: (id: string) => {
+    if (closeGuards.get(id)?.() === false) return;
+    wm.close(id);
+  },
+  setCloseGuard: (id: string, guard: (() => boolean) | null) => {
+    if (guard) closeGuards.set(id, guard);
+    else closeGuards.delete(id);
+  },
   focus: (id: string) => useWm.getState().dispatch({ type: 'focus', id }),
   minimize: (id: string) => useWm.getState().dispatch({ type: 'minimize', id }),
   toggleMaximize: (id: string) => useWm.getState().dispatch({ type: 'toggleMaximize', id }),

@@ -232,7 +232,7 @@ export function Window({
               type="button"
               className={`icon-btn ${styles.close}`}
               aria-label="Close"
-              onClick={() => wm.close(id)}
+              onClick={() => wm.requestClose(id)}
             >
               <X size={15} aria-hidden />
             </button>

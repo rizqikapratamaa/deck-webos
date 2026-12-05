@@ -109,7 +109,7 @@ function Switcher({ onClose }: { onClose: () => void }) {
                 type="button"
                 className="icon-btn"
                 aria-label={`Close ${w.title}`}
-                onClick={() => wm.close(w.id)}
+                onClick={() => wm.requestClose(w.id)}
               >
                 <X size={18} aria-hidden />
               </button>
