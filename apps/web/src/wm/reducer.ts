@@ -13,6 +13,7 @@ export type AppId =
   | 'audit'
   | 'settings'
   | 'games'
+  | 'docker'
   | 'hermes';
 
 export type SnapZone = 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';

@@ -61,6 +61,7 @@ A browser terminal is remote code execution as `qika`, who is in the `docker` gr
 Residual risks, stated honestly:
 
 - The SSH user is in `docker`. Anyone who gets a terminal (Deck password + Authelia + sudo mode) is effectively root on the host.
+- The Containers app (ADR-0100) shows every container's logs to an unlocked session without sudo mode; logs can hold other apps' secrets. Container names are attacker-influenced and are shown only as text.
 - A stolen unlocked session can read and download every file under `FS_ROOTS` until idle timeout (15 min) or absolute lifetime (12 h); sudo mode limits only the most dangerous actions.
 - Proxy-header trust depends on the secret staying secret and on `TRUSTED_PROXY_CIDRS` matching only Caddy; a container on `web` that steals the secret still needs the Deck password.
 - Cloudflare sees all traffic in clear text, including file downloads and terminal data.
@@ -81,3 +82,4 @@ Residual risks, stated honestly:
 
 - 2026-12-05: Accepted.
 - 2026-12-05: "How to verify" names the tests that exist (`test/unit/http.test.ts`; no `log.test.ts` or integration `auth.test.ts`).
+- 2026-12-06: read-only Containers app added to the consequences (ADR-0100).

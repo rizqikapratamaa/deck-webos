@@ -237,3 +237,34 @@ export interface ApiErrorBody {
   retryAfter?: number;
   sudoRequired?: boolean;
 }
+
+/** Read-only Docker view (ADR-0100): one row of `docker ps -a`. */
+export interface DockerContainer {
+  id: string;
+  name: string;
+  image: string;
+  /** created, running, paused, restarting, removing, exited, dead */
+  state: string;
+  /** Human text such as "Up 2 hours (healthy)". */
+  status: string;
+  ports: string;
+  created: string;
+  /** Compose project label, or "" for a container outside Compose. */
+  project: string;
+}
+
+/** One row of `docker stats --no-stream` (running containers only). */
+export interface DockerStat {
+  id: string;
+  cpu: string;
+  mem: string;
+  memPerc: string;
+}
+
+export interface DockerLogs {
+  /** Last lines of stdout and stderr, merged, with timestamps. Never stored by Deck. */
+  text: string;
+  truncated: boolean;
+}
+
+export const DOCKER_LOG_TAILS = [100, 500, 2000] as const;

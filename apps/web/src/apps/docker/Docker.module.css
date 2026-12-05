@@ -1,0 +1,115 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  background: var(--c-surface-1);
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.error {
+  margin: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: var(--c-danger-weak);
+  color: var(--c-danger);
+}
+.tableWrap {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.table th,
+.table td {
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--c-border);
+  text-align: left;
+  white-space: nowrap;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--c-surface-1);
+  color: var(--c-text-muted);
+  font-weight: 500;
+}
+.table .num {
+  text-align: right;
+}
+.table tbody tr {
+  cursor: pointer;
+}
+.table tbody tr:hover {
+  background: var(--c-accent-weak);
+}
+.name {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ports {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.state {
+  display: inline-block;
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  background: var(--c-surface-3);
+  color: var(--c-text-muted);
+}
+.state[data-state='running'] {
+  color: var(--c-ok);
+}
+.state[data-state='restarting'],
+.state[data-state='paused'] {
+  background: var(--c-warn-weak);
+  color: var(--c-warn);
+}
+.state[data-state='dead'] {
+  background: var(--c-danger-weak);
+  color: var(--c-danger);
+}
+.logs {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--c-bg);
+  user-select: text;
+}
+.mobile .hideMobile {
+  display: none;
+}

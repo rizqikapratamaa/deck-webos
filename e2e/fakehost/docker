@@ -1,0 +1,28 @@
+#!/bin/bash
+# Stub of the docker CLI for the read-only Containers app (ADR-0100). Answers only the
+# commands Deck runs; any other use fails, so the tests notice new commands.
+A=$(printf 'a%.0s' {1..64}); B=$(printf 'b%.0s' {1..64}); C=$(printf 'c%.0s' {1..64})
+case "$1" in
+ps)
+  printf '{"id":"%s","name":"web-app","image":"example/web:1.2","state":"running","status":"Up 2 hours (healthy)","ports":"0.0.0.0:8080->80/tcp","created":"2026-12-05 10:00:00 +0000 UTC","project":"shop"}\n' "$A"
+  printf '{"id":"%s","name":"web-db","image":"postgres:17","state":"running","status":"Up 2 hours","ports":"5432/tcp","created":"2026-12-05 10:00:00 +0000 UTC","project":"shop"}\n' "$B"
+  # shellcheck disable=SC2016 # a hostile name, literally: it must reach the UI as text
+  printf '{"id":"%s","name":"$(touch /tmp/pwned) <b>odd</b>","image":"busybox","state":"exited","status":"Exited (0) 3 days ago","ports":"","created":"2026-12-02 10:00:00 +0000 UTC","project":""}\n' "$C"
+  ;;
+stats)
+  printf '{"id":"%s","cpu":"1.25%%","mem":"40MiB / 1GiB","memPerc":"3.91%%"}\n' "$A"
+  printf '{"id":"%s","cpu":"0.10%%","mem":"120MiB / 1GiB","memPerc":"11.72%%"}\n' "$B"
+  ;;
+logs)
+  [ "$2" = --timestamps ] && [ "$3" = --tail ] || { echo "unexpected: $*" >&2; exit 2; }
+  case "$5" in
+  "$A")
+    for i in $(seq 1 "$4"); do printf '2026-12-05T10:00:%02dZ GET /item/%d 200\n' $((i % 60)) "$i"; done
+    printf '2026-12-05T10:01:00Z \033[31mwarn: slow request\033[0m\n' >&2
+    ;;
+  "$B" | "$C") printf '2026-12-05T10:00:00Z ready\n' ;;
+  *) echo "Error response from daemon: No such container: $5" >&2; exit 1 ;;
+  esac
+  ;;
+*) echo "docker stub: unsupported: $*" >&2; exit 2 ;;
+esac

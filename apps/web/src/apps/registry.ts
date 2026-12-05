@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import {
   Activity,
   Bot,
+  Container,
   FileText,
   Film,
   FolderOpen,
@@ -114,6 +115,17 @@ export const APPS: Record<AppId, AppDef> = {
     min: { w: 320, h: 420 },
     inDock: true,
     description: 'Snake, Sudoku, Bounce and Blockfall',
+  },
+  docker: {
+    id: 'docker',
+    title: 'Containers',
+    icon: Container,
+    component: lazy(() => import('./docker/DockerApp')),
+    singleton: true,
+    size: { w: 1040, h: 600 },
+    min: { w: 340, h: 260 },
+    inDock: true,
+    description: 'Containers, their state and logs (read-only)',
   },
   hermes: {
     id: 'hermes',
