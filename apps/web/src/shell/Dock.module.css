@@ -5,9 +5,9 @@
   z-index: var(--z-dock);
   transform: translateX(-50%);
   padding: var(--s-1);
-  background: var(--c-surface-glass);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--c-border);
+  background: color-mix(in srgb, var(--c-surface-glass) 45%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
   border-radius: var(--r-4);
   box-shadow: var(--shadow-2);
   transition: transform var(--dur-med) var(--ease);
@@ -94,6 +94,7 @@
 }
 .mobile {
   position: relative;
+  background: var(--c-surface-glass);
   left: auto;
   bottom: auto;
   transform: none;

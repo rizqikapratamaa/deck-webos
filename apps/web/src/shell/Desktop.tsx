@@ -60,9 +60,7 @@ export function Desktop() {
   }, []);
 
   return (
-    <div
-      className={`${styles.desktop} ${mobile ? styles.mobile : ''} ${autoHide ? styles.autoHide : ''}`}
-    >
+    <div className={`${styles.desktop} ${mobile ? styles.mobile : ''}`}>
       <div className="wallpaper" data-wallpaper={wallpaper} aria-hidden />
       <MenuBar onPalette={() => setPalette(true)} />
       <div ref={area} className={styles.area}>

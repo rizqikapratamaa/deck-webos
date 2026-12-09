@@ -15,8 +15,7 @@ export type AppId =
   | 'games'
   | 'docker'
   | 'hermes'
-  | 'vscode'
-  | 'opencode';
+  | 'vscode';
 
 export type SnapZone = 'left' | 'right' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 

@@ -24,7 +24,6 @@ export const KNOWN_APPS: readonly AppId[] = [
   'docker',
   'hermes',
   'vscode',
-  'opencode',
 ];
 
 interface WmStore extends WmState {

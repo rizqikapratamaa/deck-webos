@@ -183,7 +183,7 @@ export interface AuthState {
 }
 
 /** Apps on other origins that Deck shows in a window (ADR-0023). */
-export const EMBED_APPS = ['hermes', 'vscode', 'opencode'] as const;
+export const EMBED_APPS = ['hermes', 'vscode'] as const;
 export type EmbedApp = (typeof EMBED_APPS)[number];
 export type Embeds = Partial<Record<EmbedApp, string>>;
 

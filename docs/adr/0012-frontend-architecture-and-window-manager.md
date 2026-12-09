@@ -62,3 +62,4 @@ The UI is a desktop-like shell with several apps in windows. It must work by key
 - 2026-12-05: window close guard API `wm.setCloseGuard(id, guard)` / `wm.requestClose(id)` added to `apps/web/src/wm/store.ts` (used by the editor for unsaved changes).
 - 2026-12-05: there is no separate MobileShell component (mobile mode is a flag on Desktop, Dock and Window); the sudo badge lives in the menu bar; the theme is a server-side setting; "How to verify" names the tests that exist (no `api/client.test.ts`).
 - 2026-12-09: on desktop, while a window is maximized and not minimized, the dock auto-hides. The window then reaches the bottom edge. The dock slides back when the pointer reaches a 6 px strip at the bottom edge, and stays while the pointer is on it or focus is inside it (owner's request).
+- 2026-12-09: on desktop the window area reaches the bottom edge. Windows pass behind the dock, which is translucent (owner's request).

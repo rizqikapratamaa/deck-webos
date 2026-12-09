@@ -12,7 +12,6 @@ import {
   Image,
   ScrollText,
   Settings,
-  Sparkles,
   SquareTerminal,
 } from 'lucide-react';
 import type { AppId } from '../wm/reducer';
@@ -151,17 +150,6 @@ export const APPS: Record<AppId, AppDef> = {
     min: { w: 360, h: 300 },
     inDock: true,
     description: 'Code editor on the server',
-  },
-  opencode: {
-    id: 'opencode',
-    title: 'OpenCode',
-    icon: Sparkles,
-    component: lazy(() => import('./frame/FrameApp')),
-    singleton: true,
-    size: { w: 1100, h: 720 },
-    min: { w: 360, h: 300 },
-    inDock: true,
-    description: 'AI coding agent on the server',
   },
 };
 

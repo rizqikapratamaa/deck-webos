@@ -10,11 +10,10 @@ import styles from './Frame.module.css';
 const ENV: Record<EmbedApp, string> = {
   hermes: 'HERMES_URL',
   vscode: 'VSCODE_URL',
-  opencode: 'OPENCODE_URL',
 };
 
 /**
- * An app on its own origin (Hermes, VS Code, OpenCode) in a window (ADR-0023). Each sits behind
+ * An app on its own origin (Hermes, VS Code) in a window (ADR-0023). Each sits behind
  * Authelia and its own sign-in; Deck only frames it. The sandbox keeps it from navigating Deck.
  */
 export default function FrameApp({ win, active }: AppProps) {

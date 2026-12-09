@@ -34,7 +34,6 @@ const GiB = 1024 ** 3;
 export const EMBED_ENV = {
   hermes: 'HERMES_URL',
   vscode: 'VSCODE_URL',
-  opencode: 'OPENCODE_URL',
 } as const satisfies Record<EmbedApp, string>;
 const MiB = 1024 ** 2;
 
@@ -90,7 +89,6 @@ const EnvSchema = z.object({
   /** Origins of apps Deck frames in a window (ADR-0023); empty = that app is off. */
   HERMES_URL: z.string().trim().default(''),
   VSCODE_URL: z.string().trim().default(''),
-  OPENCODE_URL: z.string().trim().default(''),
 
   DEV_AUTH: z.string().optional(),
 });

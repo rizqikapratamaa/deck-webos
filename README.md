@@ -58,7 +58,7 @@ Details are in [docs/TESTING.md](docs/TESTING.md).
 | [docs/SECURITY.md](docs/SECURITY.md)           | Threat model, controls, residual risks, incident checklist |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md)             | Day-to-day operations and troubleshooting                  |
 | [docs/TESTING.md](docs/TESTING.md)             | Test layers and how to run them                            |
-| [docs/EMBEDDED-APPS.md](docs/EMBEDDED-APPS.md) | Optional Hermes, VS Code and OpenCode windows: setup       |
+| [docs/EMBEDDED-APPS.md](docs/EMBEDDED-APPS.md) | Optional Hermes and VS Code windows: setup                 |
 | [docs/LICENSES.md](docs/LICENSES.md)           | Third-party licences (generated)                           |
 | [AGENTS.md](AGENTS.md)                         | Rules for contributors and coding agents                   |
 

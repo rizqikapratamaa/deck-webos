@@ -50,7 +50,7 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 | [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                    | Accepted                               |
 | [0021](0021-minigames.md)                                | Minigames app                                   | Accepted                               |
 | [0022](0022-continuous-deployment.md)                    | Pull-based continuous deployment                | Accepted                               |
-| [0023](0023-hermes-window.md)                            | Framed apps (Hermes, VS Code, OpenCode)         | Accepted                               |
+| [0023](0023-hermes-window.md)                            | Framed apps (Hermes, VS Code)                   | Accepted                               |
 | [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel             | Accepted (read-only); actions proposed |
 | [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer            | Proposed                               |
 | [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                 | Proposed                               |

@@ -34,13 +34,12 @@ describe('framed apps (ADR-0023)', () => {
       ...base,
       HERMES_URL: 'https://hermes.test',
       VSCODE_URL: 'https://code.test',
-      OPENCODE_URL: 'https://opencode.test',
     });
     expect(contentSecurityPolicy(cfg)).toContain(
-      'frame-src https://hermes.test https://code.test https://opencode.test;',
+      'frame-src https://hermes.test https://code.test;',
     );
     expect(permissionsPolicy(cfg)).toContain(
-      'clipboard-write=(self "https://hermes.test" "https://code.test" "https://opencode.test")',
+      'clipboard-write=(self "https://hermes.test" "https://code.test")',
     );
   });
 

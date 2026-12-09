@@ -197,10 +197,14 @@ select.input {
   background: var(--c-bg);
 }
 .wallpaper[data-wallpaper='grid'] {
+  /* Two soft glows over a grid that fades towards the edges. */
   background:
+    radial-gradient(ellipse 55% 60% at 12% 18%, var(--c-wallpaper-glow-1), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 88% 85%, var(--c-wallpaper-glow-2), transparent 70%),
+    radial-gradient(ellipse 70% 65% at 50% 45%, transparent 35%, var(--c-wallpaper-a) 95%),
     linear-gradient(var(--c-wallpaper-line) 1px, transparent 1px) 0 0 / 32px 32px,
     linear-gradient(90deg, var(--c-wallpaper-line) 1px, transparent 1px) 0 0 / 32px 32px,
-    radial-gradient(ellipse at 30% 20%, var(--c-wallpaper-b), var(--c-wallpaper-a) 70%);
+    linear-gradient(160deg, var(--c-wallpaper-b), var(--c-wallpaper-a) 70%);
 }
 .wallpaper[data-wallpaper='dusk'] {
   background:

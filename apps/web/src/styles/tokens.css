@@ -12,7 +12,9 @@
   --c-bg: #0e1114;
   --c-wallpaper-a: #10161b;
   --c-wallpaper-b: #182128;
-  --c-wallpaper-line: rgba(140, 170, 180, 0.07);
+  --c-wallpaper-line: rgba(140, 170, 180, 0.09);
+  --c-wallpaper-glow-1: rgba(79, 209, 197, 0.2);
+  --c-wallpaper-glow-2: rgba(124, 108, 240, 0.22);
   --c-surface-1: #161b20;
   --c-surface-2: #1d232a;
   --c-surface-3: #262e36;
@@ -103,6 +105,8 @@
     --c-wallpaper-a: #e5eaee;
     --c-wallpaper-b: #d6dee4;
     --c-wallpaper-line: rgba(30, 60, 70, 0.07);
+    --c-wallpaper-glow-1: rgba(79, 209, 197, 0.28);
+    --c-wallpaper-glow-2: rgba(124, 108, 240, 0.2);
     --c-surface-1: #ffffff;
     --c-surface-2: #f4f6f8;
     --c-surface-3: #e8ecef;
@@ -137,6 +141,8 @@
   --c-wallpaper-a: #e5eaee;
   --c-wallpaper-b: #d6dee4;
   --c-wallpaper-line: rgba(30, 60, 70, 0.07);
+  --c-wallpaper-glow-1: rgba(79, 209, 197, 0.28);
+  --c-wallpaper-glow-2: rgba(124, 108, 240, 0.2);
   --c-surface-1: #ffffff;
   --c-surface-2: #f4f6f8;
   --c-surface-3: #e8ecef;

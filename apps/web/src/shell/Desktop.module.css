@@ -9,13 +9,8 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  /* Windows reach the bottom edge and pass behind the translucent dock. */
   overflow: hidden;
-  /* Windows stop above the floating dock. */
-  margin-bottom: calc(var(--dock-h) + var(--s-3));
-}
-.mobile .area,
-.autoHide .area {
-  margin-bottom: 0;
 }
 .mobile .area {
   padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
