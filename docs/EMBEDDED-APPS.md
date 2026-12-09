@@ -32,7 +32,7 @@ Each app runs as a `systemd --user` service of `qika`, bound to `172.19.0.1`, th
    - rewrites the app's own `frame-ancestors` to `'self' https://deck.itsqika.com`;
    - drops `X-Frame-Options`.
 
-   Authelia has a `two_factor` rule for each origin.
+   Authelia has a `two_factor` rule for each origin. Its forward-auth endpoint uses only the session cookie (`authn_strategies: CookieSession`). Otherwise Authelia takes OpenCode's `Authorization: Basic` header as an Authelia sign-in and answers 401. OpenCode then reports "Could not connect".
 
 3. DNS. In Cloudflare, add a proxied record for the subdomain: a CNAME to `itsqika.com`, like the other subdomains. The origin certificate covers `*.itsqika.com`.
 
