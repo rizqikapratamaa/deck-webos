@@ -17,6 +17,8 @@ export function Desktop() {
   const area = useRef<HTMLDivElement>(null);
   const ids = useWm((s) => s.windows.map((w) => w.id).join(' '));
   const wallpaper = useAuth((s) => s.state?.settings.wallpaper ?? 'grid');
+  // A maximized window takes the whole area; the dock then hides until the pointer reaches it.
+  const autoHide = useWm((s) => s.windows.some((w) => w.maximized && !w.minimized)) && !mobile;
   const [palette, setPalette] = useState(false);
   const [switcher, setSwitcher] = useState(false);
   const hydrated = useRef(false);
@@ -58,7 +60,9 @@ export function Desktop() {
   }, []);
 
   return (
-    <div className={`${styles.desktop} ${mobile ? styles.mobile : ''}`}>
+    <div
+      className={`${styles.desktop} ${mobile ? styles.mobile : ''} ${autoHide ? styles.autoHide : ''}`}
+    >
       <div className="wallpaper" data-wallpaper={wallpaper} aria-hidden />
       <MenuBar onPalette={() => setPalette(true)} />
       <div ref={area} className={styles.area}>
@@ -66,7 +70,7 @@ export function Desktop() {
         {ids &&
           ids.split(' ').map((id) => <Window key={id} id={id} mobile={mobile} desktopRef={area} />)}
       </div>
-      <Dock mobile={mobile} onSwitcher={() => setSwitcher(true)} />
+      <Dock mobile={mobile} autoHide={autoHide} onSwitcher={() => setSwitcher(true)} />
       {switcher && <Switcher onClose={() => setSwitcher(false)} />}
       {palette && <CommandPalette onClose={() => setPalette(false)} />}
     </div>

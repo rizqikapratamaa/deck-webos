@@ -53,7 +53,7 @@ The UI is a desktop-like shell with several apps in windows. It must work by key
 
 - `apps/web/src/wm/reducer.test.ts`: open, singleton focus, close, focus, maximize/restore, snap halves and quarters, off-screen clamping, min sizes, viewport changes, focus cycling, persistence round trip.
 - `apps/web/src/apps/{files,editor,viewer,monitor,audit,terminal}/*.test.ts` and `apps/web/src/lib/format.test.ts`: app logic. There is no `api/client.test.ts`; the client's behavior is exercised by the E2E suite.
-- `e2e/tests/shell.spec.ts` (window actions, drag and snap, keyboard move, layout restore, command palette, menu bar lock, settings), `e2e/tests/files.spec.ts`, `e2e/tests/editor.spec.ts` (save with `Ctrl+S`, conflict).
+- `e2e/tests/shell.spec.ts` (window actions, dock auto-hide while a window is maximized, drag and snap, keyboard move, layout restore, command palette, menu bar lock, settings), `e2e/tests/files.spec.ts`, `e2e/tests/editor.spec.ts` (save with `Ctrl+S`, conflict).
 
 ## Changelog
 
@@ -61,3 +61,4 @@ The UI is a desktop-like shell with several apps in windows. It must work by key
 - 2026-12-05: deviation from brief: an explicit theme choice is applied after load by JS (one frame of the system theme possible) instead of an inline pre-paint script.
 - 2026-12-05: window close guard API `wm.setCloseGuard(id, guard)` / `wm.requestClose(id)` added to `apps/web/src/wm/store.ts` (used by the editor for unsaved changes).
 - 2026-12-05: there is no separate MobileShell component (mobile mode is a flag on Desktop, Dock and Window); the sudo badge lives in the menu bar; the theme is a server-side setting; "How to verify" names the tests that exist (no `api/client.test.ts`).
+- 2026-12-09: on desktop, while a window is maximized and not minimized, the dock auto-hides. The window then reaches the bottom edge. The dock slides back when the pointer reaches a 6 px strip at the bottom edge, and stays while the pointer is on it or focus is inside it (owner's request).

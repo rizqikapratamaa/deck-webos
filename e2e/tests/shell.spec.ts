@@ -30,6 +30,32 @@ test.describe('desktop shell', () => {
     await expect(page.locator('section[data-app="audit"]')).toHaveCount(0);
   });
 
+  test('a maximized window hides the dock until the pointer reaches the bottom edge', async ({
+    desktop: page,
+  }) => {
+    const win = await openApp(page, 'Settings', 'settings');
+    const dock = page.getByRole('navigation', { name: 'Dock' });
+    const vh = page.viewportSize()!.height;
+    const onScreen = async () => (await dock.boundingBox())!.y < vh;
+    expect(await onScreen()).toBe(true);
+
+    await win.getByRole('button', { name: 'Maximize' }).click();
+    await page.mouse.move(400, 300);
+    await expect.poll(onScreen).toBe(false);
+    // The maximized window reaches the bottom edge.
+    const box = (await win.boundingBox())!;
+    expect(Math.round(box.y + box.height)).toBe(vh);
+
+    await page.mouse.move(720, vh - 2);
+    await expect.poll(onScreen).toBe(true);
+    await dock.getByRole('button', { name: /^Settings/ }).hover();
+    await expect.poll(onScreen).toBe(true);
+
+    await win.getByRole('button', { name: 'Restore' }).click();
+    await page.mouse.move(400, 300);
+    await expect.poll(onScreen).toBe(true);
+  });
+
   test('drags windows and snaps to the left half', async ({ desktop: page }) => {
     const win = await openApp(page, 'Settings', 'settings');
     const bar = win.locator('header');

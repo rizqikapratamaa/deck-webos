@@ -67,6 +67,7 @@ Deviation from brief: the owner asked for features outside section 2.1, Hermes o
   Deck's own page still loads nothing from a third party (ADR-0019).
 
 - An app page that rewrites cannot reach still shows blank inside Deck. Open in a new tab is the fallback.
+- Deck's CSP is fixed when its page loads. An app whose URL is set later is blocked until Deck reloads. The window catches the `securitypolicyviolation` event and offers **Reload Deck** instead of a white frame.
 - The E2E suite runs with all three variables empty: its guard fails on any request to another origin, and no app runs in CI. The frames themselves are checked by hand after deploy.
 
 ## Where it lives
@@ -98,3 +99,4 @@ The Caddy snippet `deck_framed_app` and the Authelia rule are in the homeserver-
 
 - 2026-12-06: Accepted.
 - 2026-12-09: deviation from brief, at the owner's request: VS Code (serve-web) and OpenCode windows. The Hermes component became the generic `FrameApp`, and `hermesUrl` became `embeds`. Caddy now rewrites the app's `frame-ancestors` instead of adding a header: Hermes's Webapp page sends `frame-ancestors 'none'`, so the Hermes window was blank. The setup document moved from `docs/HERMES.md` to `docs/EMBEDDED-APPS.md`.
+- 2026-12-09: a frame that Deck's loaded CSP still blocks shows a Reload Deck prompt, not a blank window.

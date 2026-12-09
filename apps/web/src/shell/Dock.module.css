@@ -10,6 +10,36 @@
   border: 1px solid var(--c-border);
   border-radius: var(--r-4);
   box-shadow: var(--shadow-2);
+  transition: transform var(--dur-med) var(--ease);
+}
+/* Auto-hide: off screen below the bottom edge; shown while the pointer is on the edge strip or the
+   dock, or while focus is inside it. Hiding waits a moment so passing pointers do not flicker it. */
+.hide {
+  transform: translate(-50%, calc(100% + var(--s-2) + 4px));
+  transition-delay: 300ms;
+}
+.reveal {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--z-dock);
+  height: 6px;
+}
+.reveal:hover + .hide,
+.hide:hover,
+.hide:focus-within {
+  transform: translateX(-50%);
+  transition-delay: 0ms;
+}
+/* Bridges the gap under the shown dock, so moving up from the edge strip keeps it open. */
+.hide::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: calc(var(--s-2) + 2px);
 }
 .list {
   display: flex;

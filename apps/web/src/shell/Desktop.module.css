@@ -13,7 +13,8 @@
   /* Windows stop above the floating dock. */
   margin-bottom: calc(var(--dock-h) + var(--s-3));
 }
-.mobile .area {
+.mobile .area,
+.autoHide .area {
   margin-bottom: 0;
 }
 .mobile .area {

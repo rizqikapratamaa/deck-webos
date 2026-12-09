@@ -23,6 +23,17 @@ export default function FrameApp({ win, active }: AppProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [reload, setReload] = useState(0);
   const title = APPS[app].title;
+  const [blocked, setBlocked] = useState(false);
+
+  // Deck's CSP is fixed when the page loads: an app turned on later stays blocked until a reload.
+  useEffect(() => {
+    if (!url) return;
+    const onViolation = (e: SecurityPolicyViolationEvent) => {
+      if (e.effectiveDirective === 'frame-src' && e.blockedURI.startsWith(url)) setBlocked(true);
+    };
+    document.addEventListener('securitypolicyviolation', onViolation);
+    return () => document.removeEventListener('securitypolicyviolation', onViolation);
+  }, [url]);
 
   // A click inside the frame never reaches Deck; the window blurring onto the frame does.
   useEffect(() => {
@@ -41,6 +52,20 @@ export default function FrameApp({ win, active }: AppProps) {
         <p className={`${styles.empty} muted`}>
           {title} is not configured. Set {ENV[app]} in Deck&apos;s .env (docs/EMBEDDED-APPS.md).
         </p>
+      </div>
+    );
+
+  if (blocked)
+    return (
+      <div className={styles.root}>
+        <div className={`${styles.empty} muted`}>
+          <p>
+            {title} was turned on after Deck loaded.{' '}
+            <button type="button" className="btn" onClick={() => location.reload()}>
+              Reload Deck
+            </button>
+          </p>
+        </div>
       </div>
     );
 
