@@ -101,3 +101,4 @@ The Caddy snippet `deck_framed_app` and the Authelia rule are in the homeserver-
 - 2026-12-09: deviation from brief, at the owner's request: VS Code (serve-web) and OpenCode windows. The Hermes component became the generic `FrameApp`, and `hermesUrl` became `embeds`. Caddy now rewrites the app's `frame-ancestors` instead of adding a header: Hermes's Webapp page sends `frame-ancestors 'none'`, so the Hermes window was blank. The setup document moved from `docs/HERMES.md` to `docs/EMBEDDED-APPS.md`.
 - 2026-12-09: a frame that Deck's loaded CSP still blocks shows a Reload Deck prompt, not a blank window.
 - 2026-12-09: Caddy adds VS Code's connection token after Authelia, on requests without VS Code's cookie, so the window opens without asking for it.
+- 2026-12-09: Caddy passes `Sec-Fetch-Site: same-site` to VS Code as `same-origin`. VS Code ignored its token cookie on same-site requests, which is every request from Deck's frame, and answered 403.

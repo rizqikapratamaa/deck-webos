@@ -74,7 +74,7 @@ The owner accepted the [VS Code Server licence](https://aka.ms/vscode-server-lic
   2. Set `VSCODE_TOKEN` in `~/infra/proxy/.env` to the same value.
   3. Run `systemctl --user restart vscode-web`.
   4. Run `docker compose up -d` in `~/infra/proxy`.
-- **Sign-in.** None after Authelia. When a request has no `vscode-tkn` cookie, Caddy adds the token to it after Authelia's check; Authelia never sees the token. VS Code then sets the cookie and redirects to the same page without the token.
+- **Sign-in.** None after Authelia. When a request has no `vscode-tkn` cookie, Caddy adds the token to it after Authelia's check; Authelia never sees the token. VS Code then sets the cookie and redirects to the same page without the token. VS Code ignores its cookie on requests marked `Sec-Fetch-Site: same-site`, and every request from Deck's frame is marked that way. For `code.itsqika.com` only, Caddy passes such requests on as `same-origin`. Cross-site requests are still refused.
 - **Updates.** `code serve-web` downloads the matching VS Code server build from Microsoft by itself.
 - **Extensions.** The Marketplace is the official one. Extensions that only work in desktop VS Code are not available in the browser.
 
