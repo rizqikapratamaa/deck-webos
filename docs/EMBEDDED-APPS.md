@@ -10,11 +10,11 @@ Each app runs as a `systemd --user` service of `qika`, bound to `172.19.0.1`, th
 
 **Every one of these apps acts on the host as `qika`, which is root-equivalent.** Inside Deck each app is guarded by Authelia two-factor and its own sign-in. Deck's password, sudo mode, idle lock and audit log do not apply to it.
 
-| App      | Deck variable  | Origin                         | Host port | Service          | Own sign-in                                                |
-| -------- | -------------- | ------------------------------ | --------- | ---------------- | ---------------------------------------------------------- |
-| Hermes   | `HERMES_URL`   | `https://hermes.itsqika.com`   | 9120      | `hermes-gateway` | `hermes dashboard password` (user `admin`)                 |
-| VS Code  | `VSCODE_URL`   | `https://code.itsqika.com`     | 9130      | `vscode-web`     | connection token in `~/.config/vscode-web/token`           |
-| OpenCode | `OPENCODE_URL` | `https://opencode.itsqika.com` | 9140      | `opencode-web`   | password in `~/.config/opencode-web/env` (user `opencode`) |
+| App      | Deck variable  | Origin                         | Host port | Service          | Own sign-in                                      |
+| -------- | -------------- | ------------------------------ | --------- | ---------------- | ------------------------------------------------ |
+| Hermes   | `HERMES_URL`   | `https://hermes.itsqika.com`   | 9120      | `hermes-gateway` | `hermes dashboard password` (user `admin`)       |
+| VS Code  | `VSCODE_URL`   | `https://code.itsqika.com`     | 9130      | `vscode-web`     | connection token in `~/.config/vscode-web/token` |
+| OpenCode | `OPENCODE_URL` | `https://opencode.itsqika.com` | 9140      | `opencode-web`   | password in `~/.config/opencode-web/env`         |
 
 ## Shared steps for each app
 
@@ -91,7 +91,13 @@ The owner accepted the [VS Code Server licence](https://aka.ms/vscode-server-lic
 
 3. Create the unit file `~/.config/systemd/user/opencode-web.service`. It runs `opencode serve --hostname 172.19.0.1 --port 9140` from `~/code`, with `EnvironmentFile=%h/.config/opencode-web/env`.
 4. Start it with `systemctl --user enable --now opencode-web`.
-5. Sign in with user `opencode` and the password from the env file.
+5. Sign in. The OpenCode page shows **Connect to a server**:
+   1. Choose **Use password**.
+   2. Server address: `https://opencode.itsqika.com`.
+   3. Password: the value in `~/.config/opencode-web/env`. Read it with `grep OPENCODE_PASSWORD ~/.config/opencode-web/env` in a Deck terminal.
+
+   The page's hint, `opencode service get password`, is for OpenCode's own background service. That service is not used here. The API alone takes basic auth with user `opencode`.
+
 6. Connect your AI subscriptions inside OpenCode, with `/connect` or the provider settings. OpenCode keeps those credentials under `~/.local/share/opencode` on the server.
 
 ## Checks
