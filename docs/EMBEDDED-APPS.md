@@ -106,7 +106,7 @@ The owner accepted the [VS Code Server licence](https://aka.ms/vscode-server-lic
 
    To change the password, follow these steps in order:
    1. Write the new password to the env file.
-   2. Hash it with `caddy hash-password` and encode the hash in base64.
+   2. Hash it with `caddy hash-password --algorithm bcrypt --bcrypt-cost 6` and encode the hash in base64. Cost 6 is enough for a random password; the default cost of about 1 s per check makes OpenCode's client time out.
    3. Put the result in `OPENCODE_BASIC_HASH` in `~/infra/proxy/.env`.
    4. Restart `opencode-web`.
    5. Run `docker compose up -d` in `~/infra/proxy`.
