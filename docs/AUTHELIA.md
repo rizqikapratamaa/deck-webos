@@ -94,7 +94,7 @@ access_control:
 
 ## Recommended Authelia session settings
 
-Deck has its own idle lock (15 minutes) and absolute limit (12 hours). Keep Authelia at least as strict:
+Deck has its own idle lock and absolute limit (ADR-0005). The safe default keeps Authelia at least as strict:
 
 ```yaml
 session:
@@ -106,6 +106,8 @@ session:
       authelia_url: https://auth.itsqika.com
       same_site: lax
 ```
+
+The owner's deployment uses longer sessions on purpose, since Deck is a personal workspace: `inactivity: 1d`, `expiration: 7d`, `remember_me: 30d`, with Deck at `SESSION_IDLE_MINUTES=720` and `SESSION_ABSOLUTE_HOURS=168`. That trade-off is in SECURITY.md, residual risk 12.
 
 `remember_me: -1` turns off the "remember me" checkbox. If other apps on the same Authelia need longer sessions, give Deck its own cookie domain or keep these values: the shorter session is the safer default for a shell on the server.
 

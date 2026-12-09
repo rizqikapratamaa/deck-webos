@@ -23,7 +23,7 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 3. **Fonts.** Inter (UI; weights 400, 500, 600) and JetBrains Mono (terminal, editor; weights 400, 700) from `@fontsource/inter` and `@fontsource/jetbrains-mono`, OFL-1.1, latin subset woff2 only, declared in `apps/web/src/styles/fonts.css`, bundled by Vite and served from Deck's origin. The OFL licence texts ship with the app as `/licenses/Inter-OFL.txt` and `/licenses/JetBrainsMono-OFL.txt` (`apps/web/public/licenses/`), and `docs/LICENSES.md` points to them.
 4. **Icons.** `lucide-react` (ISC), tree-shaken and bundled at build time.
 5. **Wallpapers.** 3 wallpapers generated with CSS (`grid`, `dusk`, `plain` in `styles/base.css`); no image assets from third parties.
-6. **No OS or brand names.** UI text never uses names or marks of existing operating systems or products (for example "Finder", "Windows", Apple, Microsoft, Ubuntu). Apps are named by function: Files, Terminal, System Monitor, Text Editor, Image Viewer, Media Player, Audit Log, Settings, Games, Containers. Exception: the Hermes window (ADR-0023) is named after the tool it shows, with a generic icon and none of that tool's marks.
+6. **No OS or brand names.** UI text never uses names or marks of existing operating systems or products (for example "Finder", "Windows", Apple, Microsoft, Ubuntu). Apps are named by function: Files, Terminal, System Monitor, Text Editor, Image Viewer, Media Player, Audit Log, Settings, Games, Containers. Exception: the framed apps Hermes, VS Code and OpenCode (ADR-0023) are each named after the tool they show, with a generic icon and none of that tool's marks.
 7. **Colors.** One accent color with WCAG AA contrast in both themes, defined in `tokens.css`.
 8. **No third-party origins** at runtime: enforced by CSP (`default-src 'self'`, ADR-0013) and by the E2E fixture that fails on any off-origin request.
 
@@ -56,3 +56,4 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 - 2026-12-05: the mark lives in `brand/mark.svg`; generated files, font weights, OFL text location, wallpaper names and app titles match the code.
 - 2026-12-06: Games added to the app names; the Hermes window is the one app named after another product, the owner's own Hermes Agent (ADR-0023). Its frame is the owner's origin, allowed by `frame-src` only.
 - 2026-12-06: Containers added to the app names (the Docker view is named by function, ADR-0100).
+- 2026-12-09: VS Code and OpenCode join Hermes as the exception: each window is named after the product it frames, on the owner's own origin (ADR-0023). The icons stay generic lucide icons (`Code2`, `Sparkles`), not the products' marks.

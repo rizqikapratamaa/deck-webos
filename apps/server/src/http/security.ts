@@ -8,6 +8,7 @@ import type { Config } from '../config.js';
  * (node_modules/@xterm/xterm/lib/xterm.mjs: DomRenderer _injectCss / viewport _styleElement).
  */
 export function contentSecurityPolicy(cfg: Config): string {
+  const frames = Object.values(cfg.embeds);
   const wsOrigin = `${cfg.origin.startsWith('https:') ? 'wss' : 'ws'}://${cfg.originHost}`;
   return [
     "default-src 'self'",
@@ -19,8 +20,8 @@ export function contentSecurityPolicy(cfg: Config): string {
     "font-src 'self'",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
-    // The Hermes window's only frame (ADR-0023); without it, default-src 'self' blocks frames.
-    ...(cfg.hermesUrl ? [`frame-src ${cfg.hermesUrl}`] : []),
+    // Framed apps' origins only (ADR-0023); without any, default-src 'self' blocks frames.
+    ...(frames.length ? [`frame-src ${frames.join(' ')}`] : []),
     "object-src 'none'",
     "base-uri 'none'",
     "frame-ancestors 'none'",
@@ -28,9 +29,9 @@ export function contentSecurityPolicy(cfg: Config): string {
   ].join('; ');
 }
 
-/** The Hermes frame may use the clipboard (copy buttons); every other feature stays Deck's only. */
+/** Framed apps may use the clipboard (copy and paste); every other feature stays Deck's only. */
 export function permissionsPolicy(cfg: Config): string {
-  const clip = cfg.hermesUrl ? `(self "${cfg.hermesUrl}")` : '(self)';
+  const clip = `(${['self', ...Object.values(cfg.embeds).map((o) => `"${o}"`)].join(' ')})`;
   return PERMISSIONS_POLICY.replace(/clipboard-(read|write)=\(self\)/g, `clipboard-$1=${clip}`);
 }
 

@@ -178,9 +178,14 @@ export interface AuthState {
   maxUploadBytes: number;
   maxEditBytes: number;
   settings: ServerSettings;
-  /** Origin the Hermes window frames (ADR-0023); null when HERMES_URL is unset or locked. */
-  hermesUrl: string | null;
+  /** Origins of the framed apps that are configured (ADR-0023); empty while locked. */
+  embeds: Embeds;
 }
+
+/** Apps on other origins that Deck shows in a window (ADR-0023). */
+export const EMBED_APPS = ['hermes', 'vscode', 'opencode'] as const;
+export type EmbedApp = (typeof EMBED_APPS)[number];
+export type Embeds = Partial<Record<EmbedApp, string>>;
 
 export interface TermInfo {
   id: string;

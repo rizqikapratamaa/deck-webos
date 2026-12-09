@@ -63,8 +63,15 @@ These are accepted, not solved. Read them before relying on Deck.
 7. **Image decoding on the server.** Thumbnails decode untrusted images with libvips through sharp. Limits reduce the impact; a decoder bug could still crash or compromise the container.
 8. **Single password factor inside Deck.** Deck's own layer is one password; the second factor lives in Authelia. If Authelia is misconfigured with a `bypass` rule, Deck's password is the only barrier.
 9. **`'unsafe-inline'` styles.** The CSP allows inline styles because xterm.js injects `<style>` elements. Scripts stay strict, but CSS injection is not blocked by the CSP.
-10. **The Hermes window is guarded by Hermes, not by Deck.** When `HERMES_URL` is set, Deck frames Hermes Agent, which acts on the host as `qika` (root-equivalent). It is protected by Authelia two-factor and Hermes's own password only: Deck's password, sudo mode, idle lock and audit log do not apply to it, and locking Deck does not sign out of Hermes ([ADR-0023](adr/0023-hermes-window.md)).
+10. **Framed apps are guarded by themselves, not by Deck.** When their URLs are set, Deck frames Hermes Agent, VS Code and OpenCode. Each acts on the host as `qika`, which is root-equivalent, and each has its own terminal. Each is protected only by Authelia two-factor and its own sign-in:
+    - Hermes: a password.
+    - VS Code: a connection token, kept 30 days in a cookie.
+    - OpenCode: a password.
+
+    Deck's password, sudo mode, idle lock and audit log do not apply to these apps, and locking Deck does not sign them out. OpenCode stores the owner's AI provider credentials on the server ([ADR-0023](adr/0023-hermes-window.md)).
+
 11. **Container logs need no sudo mode.** The Containers app shows any container's recent logs to an unlocked session; logs of other apps may contain their secrets. Each read is audited as `docker.logs` ([ADR-0100](adr/0100-docker-manager-over-ssh.md)).
+12. **Long sessions by choice.** The owner's deployment keeps Authelia sessions for 1 idle day, 7 days at most, or 30 days with "remember me". It keeps Deck sessions for 12 idle hours and 7 days, with 60 minutes of sudo mode. A device left signed in, or a stolen cookie, gives access for that long ([ADR-0005](adr/0005-sessions-csrf-and-sudo-mode.md)). Lock Deck and sign out of Authelia on a shared device.
 
 ## Incident checklist
 

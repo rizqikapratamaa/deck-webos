@@ -1,7 +1,9 @@
 import { lazy } from 'react';
+import { EMBED_APPS, type EmbedApp, type Embeds } from '@deck/shared';
 import {
   Activity,
   Bot,
+  Code2,
   Container,
   FileText,
   Film,
@@ -10,6 +12,7 @@ import {
   Image,
   ScrollText,
   Settings,
+  Sparkles,
   SquareTerminal,
 } from 'lucide-react';
 import type { AppId } from '../wm/reducer';
@@ -131,18 +134,40 @@ export const APPS: Record<AppId, AppDef> = {
     id: 'hermes',
     title: 'Hermes',
     icon: Bot,
-    component: lazy(() => import('./hermes/HermesApp')),
+    component: lazy(() => import('./frame/FrameApp')),
     singleton: true,
     size: { w: 1000, h: 680 },
     min: { w: 360, h: 300 },
     inDock: true,
     description: 'Hermes Agent workspace',
   },
+  vscode: {
+    id: 'vscode',
+    title: 'VS Code',
+    icon: Code2,
+    component: lazy(() => import('./frame/FrameApp')),
+    singleton: true,
+    size: { w: 1200, h: 760 },
+    min: { w: 360, h: 300 },
+    inDock: true,
+    description: 'Code editor on the server',
+  },
+  opencode: {
+    id: 'opencode',
+    title: 'OpenCode',
+    icon: Sparkles,
+    component: lazy(() => import('./frame/FrameApp')),
+    singleton: true,
+    size: { w: 1100, h: 720 },
+    min: { w: 360, h: 300 },
+    inDock: true,
+    description: 'AI coding agent on the server',
+  },
 };
 
-/** Hermes shows only when the server has HERMES_URL (ADR-0023). */
-export const appAvailable = (id: AppId, hermesUrl: string | null | undefined) =>
-  id !== 'hermes' || Boolean(hermesUrl);
+/** A framed app shows only when the server has its URL (ADR-0023). */
+export const appAvailable = (id: AppId, embeds: Embeds | undefined) =>
+  !(EMBED_APPS as readonly string[]).includes(id) || Boolean(embeds?.[id as EmbedApp]);
 
 export const DOCK_APPS = (Object.values(APPS) as AppDef[]).filter((a) => a.inDock);
 

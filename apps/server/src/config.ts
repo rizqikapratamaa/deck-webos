@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { EMBED_APPS, type EmbedApp, type Embeds } from '@deck/shared';
 
 /**
  * Configuration (ADR-0016). Validated with zod at startup; any error is fatal.
@@ -28,6 +29,13 @@ const int = (def: number, min = 0, max = Number.MAX_SAFE_INTEGER) =>
 const num = (def: number, min = 0) => z.coerce.number().min(min).default(def);
 
 const GiB = 1024 ** 3;
+
+/** Environment variable that holds each framed app's origin. */
+export const EMBED_ENV = {
+  hermes: 'HERMES_URL',
+  vscode: 'VSCODE_URL',
+  opencode: 'OPENCODE_URL',
+} as const satisfies Record<EmbedApp, string>;
 const MiB = 1024 ** 2;
 
 const EnvSchema = z.object({
@@ -79,8 +87,10 @@ const EnvSchema = z.object({
   AUDIT_RETENTION_DAYS: int(180, 1),
   THUMB_CACHE_MB: int(500, 1),
 
-  /** Origin of the Hermes Agent Webapp framed by the Hermes window (ADR-0023); empty = no Hermes app. */
+  /** Origins of apps Deck frames in a window (ADR-0023); empty = that app is off. */
   HERMES_URL: z.string().trim().default(''),
+  VSCODE_URL: z.string().trim().default(''),
+  OPENCODE_URL: z.string().trim().default(''),
 
   DEV_AUTH: z.string().optional(),
 });
@@ -121,8 +131,8 @@ export interface Config {
   allowedUsers: string[];
   auditRetentionDays: number;
   thumbCacheBytes: number;
-  /** Origin the Hermes window frames (ADR-0023), or null when the app is off. */
-  hermesUrl: string | null;
+  /** Origins of the framed apps that are on (ADR-0023). */
+  embeds: Embeds;
   /** Username asserted in place of the proxy (development only). */
   devAuth: string | null;
 }
@@ -177,18 +187,21 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   for (const r of [...e.FS_ROOTS, ...e.SAFE_WRITE_ROOTS, e.TRASH_DIR]) {
     if (!rootSpec(r)) issues.push(`path "${r}" must be absolute or start with ~/`);
   }
-  let hermesUrl: string | null = null;
-  if (e.HERMES_URL) {
+  const embeds: Embeds = {};
+  for (const app of EMBED_APPS) {
+    const name = EMBED_ENV[app];
+    const raw = e[name];
+    if (!raw) continue;
     try {
-      const u = new URL(e.HERMES_URL);
+      const u = new URL(raw);
       if (u.pathname !== '/' || u.search || u.hash || u.username || u.password)
-        issues.push('HERMES_URL must be a bare origin such as https://hermes.example.com');
+        issues.push(`${name} must be a bare origin such as https://app.example.com`);
       else if (u.protocol !== 'https:' && (e.NODE_ENV === 'production' || u.protocol !== 'http:'))
-        issues.push('HERMES_URL must use https');
-      else if (u.origin === origin.origin) issues.push("HERMES_URL must not be Deck's own origin");
-      else hermesUrl = u.origin;
+        issues.push(`${name} must use https`);
+      else if (u.origin === origin.origin) issues.push(`${name} must not be Deck's own origin`);
+      else embeds[app] = u.origin;
     } catch {
-      issues.push('HERMES_URL is not a URL');
+      issues.push(`${name} is not a URL`);
     }
   }
   if (issues.length) throw new ConfigError(issues);
@@ -227,7 +240,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     allowedUsers: e.ALLOWED_USERS,
     auditRetentionDays: e.AUDIT_RETENTION_DAYS,
     thumbCacheBytes: e.THUMB_CACHE_MB * MiB,
-    hermesUrl,
+    embeds,
     devAuth,
   };
 }
@@ -283,7 +296,7 @@ export function publicView(cfg: Config): Record<string, unknown> {
     ALLOWED_USERS: cfg.allowedUsers,
     AUDIT_RETENTION_DAYS: cfg.auditRetentionDays,
     THUMB_CACHE_MB: cfg.thumbCacheBytes / MiB,
-    HERMES_URL: cfg.hermesUrl ?? '(unset)',
+    ...Object.fromEntries(EMBED_APPS.map((a) => [EMBED_ENV[a], cfg.embeds[a] ?? '(unset)'])),
     DEV_AUTH: cfg.devAuth ? '(set: development only)' : '(unset)',
   };
 }

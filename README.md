@@ -51,15 +51,15 @@ Details are in [docs/TESTING.md](docs/TESTING.md).
 
 ## Docs
 
-| Doc                                  | What it covers                                             |
-| ------------------------------------ | ---------------------------------------------------------- |
-| [docs/DEPLOY.md](docs/DEPLOY.md)     | First deploy, updates and rollback on the server           |
-| [docs/AUTHELIA.md](docs/AUTHELIA.md) | The contract between Caddy, Authelia and Deck              |
-| [docs/SECURITY.md](docs/SECURITY.md) | Threat model, controls, residual risks, incident checklist |
-| [docs/RUNBOOK.md](docs/RUNBOOK.md)   | Day-to-day operations and troubleshooting                  |
-| [docs/TESTING.md](docs/TESTING.md)   | Test layers and how to run them                            |
-| [docs/HERMES.md](docs/HERMES.md)     | Optional Hermes Agent window: setup and trade-offs         |
-| [docs/LICENSES.md](docs/LICENSES.md) | Third-party licences (generated)                           |
-| [AGENTS.md](AGENTS.md)               | Rules for contributors and coding agents                   |
+| Doc                                            | What it covers                                             |
+| ---------------------------------------------- | ---------------------------------------------------------- |
+| [docs/DEPLOY.md](docs/DEPLOY.md)               | First deploy, updates and rollback on the server           |
+| [docs/AUTHELIA.md](docs/AUTHELIA.md)           | The contract between Caddy, Authelia and Deck              |
+| [docs/SECURITY.md](docs/SECURITY.md)           | Threat model, controls, residual risks, incident checklist |
+| [docs/RUNBOOK.md](docs/RUNBOOK.md)             | Day-to-day operations and troubleshooting                  |
+| [docs/TESTING.md](docs/TESTING.md)             | Test layers and how to run them                            |
+| [docs/EMBEDDED-APPS.md](docs/EMBEDDED-APPS.md) | Optional Hermes, VS Code and OpenCode windows: setup       |
+| [docs/LICENSES.md](docs/LICENSES.md)           | Third-party licences (generated)                           |
+| [AGENTS.md](AGENTS.md)                         | Rules for contributors and coding agents                   |
 
 The name, logo and icons are original artwork (`brand/mark.svg`, [ADR-0019](docs/adr/0019-brand-fonts-and-icons.md)). The fonts are Inter and JetBrains Mono under the SIL Open Font License, self-hosted.

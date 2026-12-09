@@ -31,6 +31,8 @@ export function authRoutes(s: Services): FastifyPluginAsync {
       secure: cfg.cookieSecure,
       sameSite: 'strict',
       path: '/',
+      // Survives a browser restart; the server still enforces idle and absolute expiry (ADR-0005).
+      maxAge: Math.floor(cfg.sessionAbsoluteMs / 1000),
     });
   const clearCookie = (reply: FastifyReply) =>
     reply.clearCookie(name, {
@@ -71,7 +73,7 @@ export function authRoutes(s: Services): FastifyPluginAsync {
         maxUploadBytes: cfg.maxUploadBytes,
         maxEditBytes: cfg.maxEditBytes,
         settings: readSettings(s.db),
-        hermesUrl: sess ? cfg.hermesUrl : null,
+        embeds: sess ? cfg.embeds : {},
       };
     });
 

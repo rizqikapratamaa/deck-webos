@@ -1,18 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, RotateCw } from 'lucide-react';
+import type { EmbedApp } from '@deck/shared';
 import { useAuth } from '../../stores/auth';
 import { wm } from '../../wm/store';
+import { APPS } from '../registry';
 import type { AppProps } from '../types';
-import styles from './Hermes.module.css';
+import styles from './Frame.module.css';
+
+const ENV: Record<EmbedApp, string> = {
+  hermes: 'HERMES_URL',
+  vscode: 'VSCODE_URL',
+  opencode: 'OPENCODE_URL',
+};
 
 /**
- * Hermes Agent's Webapp in a window (ADR-0023). It is its own origin behind Authelia and its
- * own sign-in; Deck only frames it. The sandbox keeps it from navigating Deck's page.
+ * An app on its own origin (Hermes, VS Code, OpenCode) in a window (ADR-0023). Each sits behind
+ * Authelia and its own sign-in; Deck only frames it. The sandbox keeps it from navigating Deck.
  */
-export default function HermesApp({ win, active }: AppProps) {
-  const url = useAuth((s) => s.state?.hermesUrl ?? null);
+export default function FrameApp({ win, active }: AppProps) {
+  const app = win.app as EmbedApp;
+  const url = useAuth((s) => s.state?.embeds[app] ?? null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [reload, setReload] = useState(0);
+  const title = APPS[app].title;
 
   // A click inside the frame never reaches Deck; the window blurring onto the frame does.
   useEffect(() => {
@@ -29,7 +39,7 @@ export default function HermesApp({ win, active }: AppProps) {
     return (
       <div className={styles.root}>
         <p className={`${styles.empty} muted`}>
-          Hermes is not configured. Set HERMES_URL in Deck's .env (docs/HERMES.md).
+          {title} is not configured. Set {ENV[app]} in Deck&apos;s .env (docs/EMBEDDED-APPS.md).
         </p>
       </div>
     );
@@ -41,7 +51,7 @@ export default function HermesApp({ win, active }: AppProps) {
         <button
           type="button"
           className="icon-btn"
-          aria-label="Reload Hermes"
+          aria-label={`Reload ${title}`}
           title="Reload"
           onClick={() => setReload((n) => n + 1)}
         >
@@ -52,8 +62,8 @@ export default function HermesApp({ win, active }: AppProps) {
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Open Hermes in a new tab"
-          title="Open in a new tab"
+          aria-label={`Open ${title} in a new tab`}
+          title="Open in a new tab (for a first sign-in)"
         >
           <ExternalLink size={16} aria-hidden />
         </a>
@@ -63,7 +73,7 @@ export default function HermesApp({ win, active }: AppProps) {
         ref={frame}
         className={styles.frame}
         src={`${url}/`}
-        title="Hermes Agent"
+        title={title}
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"
         allow="clipboard-read; clipboard-write"
         referrerPolicy="no-referrer"

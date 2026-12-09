@@ -50,7 +50,7 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 | [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                    | Accepted                               |
 | [0021](0021-minigames.md)                                | Minigames app                                   | Accepted                               |
 | [0022](0022-continuous-deployment.md)                    | Pull-based continuous deployment                | Accepted                               |
-| [0023](0023-hermes-window.md)                            | Hermes Agent window                             | Accepted                               |
+| [0023](0023-hermes-window.md)                            | Framed apps (Hermes, VS Code, OpenCode)         | Accepted                               |
 | [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel             | Accepted (read-only); actions proposed |
 | [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer            | Proposed                               |
 | [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                 | Proposed                               |
@@ -101,7 +101,7 @@ Before changing a file, read the ADRs listed for it. If a file matches several g
 | `apps/web/src/shell/DesktopIcons*`, `e2e/tests/desktop.spec.ts`                                                                                                  | 0020, 0006, 0012             |
 | `apps/web/src/apps/games/**`, `e2e/tests/games.spec.ts`                                                                                                          | 0021, 0012, 0013             |
 | `apps/server/src/docker/**`, `apps/web/src/apps/docker/**`, `e2e/fakehost/docker`, `e2e/tests/containers.spec.ts`, `apps/server/test/integration/docker.test.ts` | 0100, 0003, 0012             |
-| `apps/web/src/apps/hermes/**`, `apps/server/test/unit/config.test.ts`, `docs/HERMES.md`                                                                          | 0023, 0013                   |
+| `apps/web/src/apps/frame/**`, `apps/server/test/unit/config.test.ts`, `docs/EMBEDDED-APPS.md`                                                                    | 0023, 0013                   |
 | `scripts/licenses.mjs`, `package.json`, `**/package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`                                                               | 0017                         |
 | `scripts/fixtures.mjs`, `test-fixtures/**`                                                                                                                       | 0015, 0009                   |
 | `scripts/dev.ts`                                                                                                                                                 | 0015, 0004                   |

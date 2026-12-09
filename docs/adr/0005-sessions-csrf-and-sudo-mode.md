@@ -21,7 +21,7 @@ After login, Deck needs a session that is hard to steal, cannot be ridden by ano
 **Session token and cookie.**
 
 1. Token: 256 random bits, base64url. Only `sha256(token)` is stored (`sessions.token_hash`). Each session also has an internal id (uuid) used to track its WebSockets.
-2. Cookie `__Host-deck_sid`: `HttpOnly; Secure; SameSite=Strict; Path=/`. With `COOKIE_SECURE=false` (development only, refused in production) the cookie is `deck_sid` without `Secure`, because the `__Host-` prefix requires `Secure`.
+2. Cookie `__Host-deck_sid`: `HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=<absolute lifetime>`. The cookie survives a browser restart; the server still enforces both limits. With `COOKIE_SECURE=false` (development only, refused in production) the cookie is `deck_sid` without `Secure`, because the `__Host-` prefix requires `Secure`.
 3. Idle timeout `SESSION_IDLE_MINUTES` (15), absolute lifetime `SESSION_ABSOLUTE_HOURS` (12). `last_seen` is touched (written at most every 10 s) on authenticated HTTP requests, except `GET /api/auth/state`, which the UI polls for countdowns, and on terminal input frames, since typing is activity.
 4. The token rotates on login and on entering sudo mode. Rotation keeps `created_at`, so the absolute lifetime is never extended.
 5. Logout and `sessions:revoke-all` delete sessions. "Lock" is logout.
@@ -51,7 +51,7 @@ After login, Deck needs a session that is hard to steal, cannot be ridden by ano
 
 ## Consequences
 
-- A stolen cookie works for at most 15 idle minutes and 12 hours total, and it cannot create a terminal without the password. An attached terminal that receives input keeps the session from idling out.
+- A stolen cookie works for at most the idle timeout and the absolute lifetime, and it cannot create a terminal without the password. With the defaults that is 15 idle minutes and 12 hours. The owner's deployment uses 12 idle hours, 7 days and 60 minutes of sudo mode. An attached terminal that receives input keeps the session from idling out.
 - Locking ends terminal WebSockets, but the tmux sessions keep running on the host.
 - 5 wrong sudo attempts log the user out; that is intended.
 - `GET /api/auth/state` does not keep a session alive, so an open tab does not defeat the idle timeout.
@@ -75,3 +75,4 @@ After login, Deck needs a session that is hard to steal, cannot be ridden by ano
 - 2026-12-05: deviation from brief: with `COOKIE_SECURE=false` (development only) the cookie is named `deck_sid`, since `__Host-` requires `Secure`.
 - 2026-12-05: deviation from brief: 5 consecutive failed sudo attempts revoke the session (not in brief).
 - 2026-12-05: endpoints, limiter numbers, the sudo expiry cap and terminal input as activity documented; "How to verify" names the tests that exist (`test/unit/http.test.ts`, integration `term.test.ts`; no `app.test.ts` or integration `auth.test.ts`).
+- 2026-12-09: the cookie gets `Max-Age` (the absolute lifetime), so a browser restart no longer logs out. At the owner's request the production `.env` sets `SESSION_IDLE_MINUTES=720`, `SESSION_ABSOLUTE_HOURS=168` and `SUDO_MODE_MINUTES=60`. Deck is the owner's personal workspace, and logging in once a week is the goal. The defaults are unchanged.

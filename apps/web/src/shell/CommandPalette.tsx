@@ -22,7 +22,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [sel, setSel] = useState(0);
   const windows = useWm((s) => s.windows);
   const home = useAuth((s) => s.state?.home ?? '~');
-  const hermesUrl = useAuth((s) => s.state?.hermesUrl ?? null);
+  const embeds = useAuth((s) => s.state?.embeds);
   const lock = useAuth((s) => s.lock);
   const input = useRef<HTMLInputElement>(null);
   const listId = useId();
@@ -42,7 +42,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     }
     const all: Cmd[] = [
       ...(Object.values(APPS) as AppDef[])
-        .filter((a) => appAvailable(a.id, hermesUrl))
+        .filter((a) => appAvailable(a.id, embeds))
         .map((a) => ({
           id: `app:${a.id}`,
           label: a.title,
@@ -68,7 +68,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     if (out.length) return out;
     const needle = query.toLowerCase();
     return needle ? all.filter((c) => `${c.label} ${c.hint}`.toLowerCase().includes(needle)) : all;
-  }, [q, windows, home, lock, hermesUrl]);
+  }, [q, windows, home, lock, embeds]);
 
   useEffect(() => input.current?.focus(), []);
   useEffect(() => setSel(0), [q]);

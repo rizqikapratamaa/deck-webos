@@ -176,6 +176,7 @@ describe('login, CSRF, sessions (ADR-0005)', () => {
     expect(raw).toContain('Secure');
     expect(raw).toContain('SameSite=Strict');
     expect(raw).toContain('Path=/');
+    expect(raw).toMatch(/Max-Age=\d+/);
     const cookie = cookieFrom(res);
     const state = await app.inject({ url: '/api/auth/state', headers: { ...proxy, cookie } });
     expect(state.json()).toMatchObject({ stage: 'ok', sudoUntil: null });

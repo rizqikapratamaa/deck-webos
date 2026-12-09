@@ -33,7 +33,10 @@ Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the addi
 11. Operations: `/healthz` returning only `{"ok":true}`, graceful shutdown, structured logs, CLI (ADR-0004, ADR-0016).
 12. Desktop icons for `~/Desktop` on the wallpaper (ADR-0020).
 13. Games app: Snake, Sudoku, Bounce and Blockfall (ADR-0021).
-14. Hermes window: the owner's Hermes Agent Webapp in a frame, only when `HERMES_URL` is set (ADR-0023).
+14. Framed apps. Each is in a frame only when its URL is set (ADR-0023):
+    - the owner's Hermes Agent Webapp (`HERMES_URL`);
+    - VS Code serve-web (`VSCODE_URL`);
+    - OpenCode's web UI (`OPENCODE_URL`).
 15. Containers app: read-only list, stats and logs of Docker containers over SSH (ADR-0100).
 
 Non-goals for phase 1 (each needs a new ADR before any code exists):
@@ -43,7 +46,7 @@ Non-goals for phase 1 (each needs a new ADR before any code exists):
 - Any access path to the host other than the single SSH connection (ADR-0003).
 - Service worker, offline mode, push notifications.
 - Media transcoding, image format conversion, thumbnails for video.
-- Any request to a third-party origin at runtime (ADR-0019). The optional Hermes frame (ADR-0023) loads the owner's own Hermes origin, not a third party's.
+- Any request to a third-party origin at runtime (ADR-0019). The optional framed apps (ADR-0023) load the owner's own origins, not a third party's.
 - Optional 5 s monitor interval on mobile data (brief §4.5 marks it optional; not built).
 
 When a feature conflicts with a security rule, the security rule wins and the trade-off is recorded in the relevant ADR.
@@ -78,4 +81,5 @@ Whole repo. Entry points: `apps/server/src/index.ts`, `apps/server/src/services.
 - 2026-12-05: "How to verify" now lists the E2E specs that exist; entry points updated to the committed files.
 - 2026-12-05: deviation from brief, at the owner's request after the first deploy: desktop icons for `~/Desktop` (ADR-0020) and a Games app (ADR-0021).
 - 2026-12-06: deviation from brief, at the owner's request: Hermes window (ADR-0023), item 14.
+- 2026-12-09: deviation from brief, at the owner's request: VS Code and OpenCode windows join item 14 (ADR-0023).
 - 2026-12-06: deviation from brief, at the owner's request: read-only Containers app (ADR-0100), item 15; Docker actions stay out of scope.
