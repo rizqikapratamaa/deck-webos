@@ -10,11 +10,11 @@ Each app runs as a `systemd --user` service of `qika`, bound to `172.19.0.1`, th
 
 **Every one of these apps acts on the host as `qika`, which is root-equivalent.** Inside Deck each app is guarded by Authelia two-factor and its own sign-in. Deck's password, sudo mode, idle lock and audit log do not apply to it.
 
-| App      | Deck variable  | Origin                         | Host port | Service          | Own sign-in                                      |
-| -------- | -------------- | ------------------------------ | --------- | ---------------- | ------------------------------------------------ |
-| Hermes   | `HERMES_URL`   | `https://hermes.itsqika.com`   | 9120      | `hermes-gateway` | `hermes dashboard password` (user `admin`)       |
-| VS Code  | `VSCODE_URL`   | `https://code.itsqika.com`     | 9130      | `vscode-web`     | connection token in `~/.config/vscode-web/token` |
-| OpenCode | `OPENCODE_URL` | `https://opencode.itsqika.com` | 9140      | `opencode-web`   | password in `~/.config/opencode-web/env`         |
+| App      | Deck variable  | Origin                         | Host port | Service          | Own sign-in                                |
+| -------- | -------------- | ------------------------------ | --------- | ---------------- | ------------------------------------------ |
+| Hermes   | `HERMES_URL`   | `https://hermes.itsqika.com`   | 9120      | `hermes-gateway` | `hermes dashboard password` (user `admin`) |
+| VS Code  | `VSCODE_URL`   | `https://code.itsqika.com`     | 9130      | `vscode-web`     | connection token, added by Caddy           |
+| OpenCode | `OPENCODE_URL` | `https://opencode.itsqika.com` | 9140      | `opencode-web`   | password in `~/.config/opencode-web/env`   |
 
 ## Shared steps for each app
 
@@ -69,8 +69,12 @@ code serve-web --host 172.19.0.1 --port 9130 \
 
 The owner accepted the [VS Code Server licence](https://aka.ms/vscode-server-license) on 2026-12-09. The licence allows a single user and forbids hosting it as a service for others.
 
-- **Token.** The token is 32 random bytes in hex, in a file with mode `600`. To change it, write a new token to the file and run `systemctl --user restart vscode-web`.
-- **First sign-in in each browser.** Read the token in a Deck terminal with `cat ~/.config/vscode-web/token`. Open `https://code.itsqika.com/?tkn=<token>` once, in the VS Code window or a new tab. VS Code then sets a `vscode-tkn` cookie that lasts 30 days.
+- **Token.** The token is 32 random bytes in hex, in a file with mode `600`. The same value is `VSCODE_TOKEN` in homeserver-infra's `~/infra/proxy/.env`. To change the token, follow these steps in order:
+  1. Write the new token to the file.
+  2. Set `VSCODE_TOKEN` in `~/infra/proxy/.env` to the same value.
+  3. Run `systemctl --user restart vscode-web`.
+  4. Run `docker compose up -d` in `~/infra/proxy`.
+- **Sign-in.** None after Authelia. When a request has no `vscode-tkn` cookie, Caddy adds the token to it after Authelia's check; Authelia never sees the token. VS Code then sets the cookie and redirects to the same page without the token.
 - **Updates.** `code serve-web` downloads the matching VS Code server build from Microsoft by itself.
 - **Extensions.** The Marketplace is the official one. Extensions that only work in desktop VS Code are not available in the browser.
 
