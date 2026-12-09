@@ -66,7 +66,7 @@ These are accepted, not solved. Read them before relying on Deck.
 10. **Framed apps are guarded by themselves, not by Deck.** When their URLs are set, Deck frames Hermes Agent, VS Code and OpenCode. Each acts on the host as `qika`, which is root-equivalent, and each has its own terminal. Each is protected only by Authelia two-factor and its own sign-in:
     - Hermes: a password.
     - VS Code: a connection token, which Caddy adds after Authelia. Inside Deck, VS Code is therefore guarded only by Authelia; the token keeps other containers on the `web` network from reaching it directly.
-    - OpenCode: a password.
+    - OpenCode: a password. OpenCode's API calls carry that password and skip Authelia. Caddy and OpenCode both check the password, which is 192 random bits. Whoever has the password can drive OpenCode, and so the host, without the second factor. The owner approved this on 2026-12-09.
 
     Deck's password, sudo mode, idle lock and audit log do not apply to these apps, and locking Deck does not sign them out. OpenCode stores the owner's AI provider credentials on the server ([ADR-0023](adr/0023-hermes-window.md)).
 

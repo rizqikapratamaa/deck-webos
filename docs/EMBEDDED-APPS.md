@@ -100,6 +100,17 @@ The owner accepted the [VS Code Server licence](https://aka.ms/vscode-server-lic
    2. Server address: `https://opencode.itsqika.com`.
    3. Password: the value in `~/.config/opencode-web/env`. Read it with `grep OPENCODE_PASSWORD ~/.config/opencode-web/env` in a Deck terminal.
 
+   OpenCode's client sends its API calls, including the event stream `/api/event`, with these Basic credentials and without cookies. Authelia would redirect such calls, and the UI would show "Can't reach this server". So on `opencode.itsqika.com`, requests that carry `Authorization: Basic` skip Authelia instead:
+   - Caddy checks the password against `OPENCODE_BASIC_HASH` in `~/infra/proxy/.env`, a bcrypt hash encoded in base64.
+   - OpenCode then checks the password again.
+
+   To change the password, follow these steps in order:
+   1. Write the new password to the env file.
+   2. Hash it with `caddy hash-password` and encode the hash in base64.
+   3. Put the result in `OPENCODE_BASIC_HASH` in `~/infra/proxy/.env`.
+   4. Restart `opencode-web`.
+   5. Run `docker compose up -d` in `~/infra/proxy`.
+
    The page's hint, `opencode service get password`, is for OpenCode's own background service. That service is not used here. The API alone takes basic auth with user `opencode`.
 
 6. Connect your AI subscriptions inside OpenCode, with `/connect` or the provider settings. OpenCode keeps those credentials under `~/.local/share/opencode` on the server.

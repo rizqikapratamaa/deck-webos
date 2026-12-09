@@ -27,7 +27,7 @@ Deviation from brief: the owner asked for features outside section 2.1, Hermes o
 1. **Separate origins.** Each app is served at its own origin by Caddy, behind Authelia two-factor for `user:qika`, then the app's own sign-in:
    - `HERMES_URL`, here `https://hermes.itsqika.com`;
    - `VSCODE_URL`, here `https://code.itsqika.com`, with a connection token that Caddy adds after Authelia;
-   - `OPENCODE_URL`, here `https://opencode.itsqika.com`, with basic auth.
+   - `OPENCODE_URL`, here `https://opencode.itsqika.com`, with basic auth. Its API calls carry only that password, no cookies. Requests with Basic credentials therefore skip Authelia, and Caddy checks the password against a bcrypt hash.
 
    Deck never proxies, fetches or authenticates to these apps. It shares no secret or cookie with them.
 
@@ -102,3 +102,4 @@ The Caddy snippet `deck_framed_app` and the Authelia rule are in the homeserver-
 - 2026-12-09: a frame that Deck's loaded CSP still blocks shows a Reload Deck prompt, not a blank window.
 - 2026-12-09: Caddy adds VS Code's connection token after Authelia, on requests without VS Code's cookie, so the window opens without asking for it.
 - 2026-12-09: Caddy passes `Sec-Fetch-Site: same-site` to VS Code as `same-origin`. VS Code ignored its token cookie on same-site requests, which is every request from Deck's frame, and answered 403.
+- 2026-12-09: on `opencode.itsqika.com`, requests that carry `Authorization: Basic` skip Authelia, and Caddy checks the OpenCode password itself. OpenCode's client sends API calls and its event stream without cookies, so Authelia redirected them and the UI showed "Can't reach this server". The owner approved the single factor for these calls.
