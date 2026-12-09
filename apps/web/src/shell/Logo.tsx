@@ -1,4 +1,4 @@
-/** The Deck mark: three stacked, offset panels (original artwork, ADR-0019). */
+/** The Deck mark: a code glyph, </>, in round strokes (original artwork, ADR-0019). */
 export function Logo({ size = 20, title }: { size?: number; title?: string }) {
   return (
     <svg
@@ -9,10 +9,17 @@ export function Logo({ size = 20, title }: { size?: number; title?: string }) {
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <rect x="18" y="6" width="38" height="28" rx="6" fill="currentColor" opacity="0.35" />
-      <rect x="12" y="16" width="38" height="28" rx="6" fill="currentColor" opacity="0.6" />
-      <rect x="6" y="26" width="38" height="28" rx="6" fill="currentColor" />
-      <rect x="12" y="33" width="14" height="3" rx="1.5" fill="var(--c-bg, #0e1114)" />
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M22 19 9 32l13 13" />
+        <path d="M42 19l13 13-13 13" />
+        <path d="M36.5 12 27.5 52" opacity="0.6" />
+      </g>
     </svg>
   );
 }

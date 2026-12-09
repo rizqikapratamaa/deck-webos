@@ -18,7 +18,7 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 
 ## Decision
 
-1. **Name and mark.** The product is "Deck". The mark is an original stacked-panels glyph drawn as SVG in this repo (`brand/mark.svg`).
+1. **Name and mark.** The product is "Deck". The mark is an original code glyph, `</>` in round teal strokes, drawn as SVG in this repo (`brand/mark.svg`).
 2. **Derived icons.** `scripts/icons.mjs` (sharp) derives from the SVG, into `apps/web/public/`: `favicon.svg`, a 32 px PNG favicon, apple-touch icon 180 px, PWA icons 192 and 512 px, and a maskable 512 px icon with the mark inside the central 80 % safe zone. Run with `npm run icons`.
 3. **Fonts.** Inter (UI; weights 400, 500, 600) and JetBrains Mono (terminal, editor; weights 400, 700) from `@fontsource/inter` and `@fontsource/jetbrains-mono`, OFL-1.1, latin subset woff2 only, declared in `apps/web/src/styles/fonts.css`, bundled by Vite and served from Deck's origin. The OFL licence texts ship with the app as `/licenses/Inter-OFL.txt` and `/licenses/JetBrainsMono-OFL.txt` (`apps/web/public/licenses/`), and `docs/LICENSES.md` points to them.
 4. **Icons.** `lucide-react` (ISC), tree-shaken and bundled at build time.
@@ -57,3 +57,4 @@ Deck must make no request to any third-party origin at runtime: no CDNs, web fon
 - 2026-12-06: Games added to the app names; the Hermes window is the one app named after another product, the owner's own Hermes Agent (ADR-0023). Its frame is the owner's origin, allowed by `frame-src` only.
 - 2026-12-06: Containers added to the app names (the Docker view is named by function, ADR-0100).
 - 2026-12-09: VS Code and OpenCode join Hermes as the exception: each window is named after the product it frames, on the owner's own origin (ADR-0023). The icons stay generic lucide icons (`Code2`, `Sparkles`), not the products' marks.
+- 2026-12-09: at the owner's request the mark changed from three stacked panels to a `</>` code glyph (simpler, more casual). `npm run icons` regenerated the derived icons; `Logo.tsx` has the same geometry.
