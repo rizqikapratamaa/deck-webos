@@ -289,3 +289,34 @@ export interface CleanupResult {
   /** As Docker prints it, such as "11.86GB". */
   reclaimed: string;
 }
+
+/**
+ * Second Screen (ADR-0025): what a browser sends on WS /api/screen. Deck only relays
+ * WebRTC offers, answers and ICE candidates; the video itself goes peer to peer.
+ */
+export const zScreenSignal = z.union([
+  z
+    .object({
+      description: z.object({ type: z.enum(['offer', 'answer']), sdp: z.string().max(32_000) }),
+    })
+    .strict(),
+  z
+    .object({
+      candidate: z.object({
+        candidate: z.string().max(1024).optional(),
+        sdpMid: z.string().max(64).nullable().optional(),
+        sdpMLineIndex: z.number().int().min(0).max(64).nullable().optional(),
+        usernameFragment: z.string().max(256).nullable().optional(),
+      }),
+    })
+    .strict(),
+]);
+export type ScreenSignal = z.infer<typeof zScreenSignal>;
+
+/** `to` names the viewer; a viewer's own signals always go to the sharer. */
+export const zScreenClientMessage = z.object({
+  t: z.literal('signal'),
+  to: z.string().uuid().optional(),
+  data: zScreenSignal,
+});
+export type ScreenClientMessage = z.infer<typeof zScreenClientMessage>;

@@ -32,15 +32,16 @@ A browser terminal is remote code execution as `qika`, who is in the `docker` gr
 
 **Trust boundaries and the control at each:**
 
-| Boundary                      | Control                                                                                           | ADR        |
-| ----------------------------- | ------------------------------------------------------------------------------------------------- | ---------- |
-| Browser to Cloudflare/Caddy   | TLS, Authelia `two_factor` via `forward_auth`                                                     | 0004       |
-| Caddy to Deck (network `web`) | TCP peer in `TRUSTED_PROXY_CIDRS` AND `X-Deck-Proxy-Secret` match; otherwise 403                  | 0004       |
-| Request to Deck session       | Deck password (argon2id), `__Host-` cookie, CSRF header + Origin, sudo mode for dangerous actions | 0004, 0005 |
-| Deck to host                  | One SSH connection, pinned host key, `restrict,pty,from=` key, argv quoting                       | 0003       |
-| Host data to browser          | `resolvePath` roots check, attachment by default, CSP sandbox on `/raw`, names rendered as text   | 0006, 0013 |
-| Container to host kernel      | read-only rootfs, uid 1001, `cap_drop: ALL`, no `docker.sock`, no host mounts                     | 0016       |
-| Dependencies to runtime       | exact pins, `ignore-scripts`, license and audit checks                                            | 0017       |
+| Boundary                           | Control                                                                                                                                 | ADR        |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Browser to Cloudflare/Caddy        | TLS, Authelia `two_factor` via `forward_auth`                                                                                           | 0004       |
+| Caddy to Deck (network `web`)      | TCP peer in `TRUSTED_PROXY_CIDRS` AND `X-Deck-Proxy-Secret` match; otherwise 403                                                        | 0004       |
+| Request to Deck session            | Deck password (argon2id), `__Host-` cookie, CSRF header + Origin, sudo mode for dangerous actions                                       | 0004, 0005 |
+| Deck to host                       | One SSH connection, pinned host key, `restrict,pty,from=` key, argv quoting                                                             | 0003       |
+| Host data to browser               | `resolvePath` roots check, attachment by default, CSP sandbox on `/raw`, names rendered as text                                         | 0006, 0013 |
+| Container to host kernel           | read-only rootfs, uid 1001, `cap_drop: ALL`, no `docker.sock`, no host mounts                                                           | 0016       |
+| Dependencies to runtime            | exact pins, `ignore-scripts`, license and audit checks                                                                                  | 0017       |
+| Browser to browser (Second Screen) | signalling only over a Deck session's WebSocket, WebRTC DTLS-SRTP, no ICE servers (same network only), viewer count shown to the sharer | 0025       |
 
 **Global rules:**
 
@@ -83,3 +84,4 @@ Residual risks, stated honestly:
 - 2026-12-05: Accepted.
 - 2026-12-05: "How to verify" names the tests that exist (`test/unit/http.test.ts`; no `log.test.ts` or integration `auth.test.ts`).
 - 2026-12-06: read-only Containers app added to the consequences (ADR-0100).
+- 2026-12-15: Second Screen adds a browser-to-browser boundary (ADR-0025).

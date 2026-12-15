@@ -25,41 +25,42 @@ ADRs are the source of truth for how Deck is built and why. Code, docs and tests
 
 ## Index
 
-| No.                                                      | Title                                           | Status                                 |
-| -------------------------------------------------------- | ----------------------------------------------- | -------------------------------------- |
-| [0000](0000-template.md)                                 | Template                                        | n/a                                    |
-| [0001](0001-product-scope-and-non-goals.md)              | Product scope and non-goals                     | Accepted                               |
-| [0002](0002-threat-model-and-trust-boundaries.md)        | Threat model and trust boundaries               | Accepted                               |
-| [0003](0003-ssh-as-the-only-host-channel.md)             | SSH as the only host channel                    | Accepted                               |
-| [0004](0004-auth-layers-and-proxy-trust.md)              | Auth layers and proxy trust                     | Accepted                               |
-| [0005](0005-sessions-csrf-and-sudo-mode.md)              | Sessions, CSRF and sudo mode                    | Accepted                               |
-| [0006](0006-file-api-and-path-safety.md)                 | File API and path safety                        | Accepted                               |
-| [0007](0007-trash-semantics.md)                          | Trash semantics                                 | Accepted                               |
-| [0008](0008-terminal-and-tmux-persistence.md)            | Terminal and tmux persistence                   | Accepted                               |
-| [0009](0009-system-monitor.md)                           | System monitor                                  | Accepted                               |
-| [0010](0010-audit-log-hash-chain.md)                     | Audit log hash chain                            | Accepted                               |
-| [0011](0011-storage-sqlite.md)                           | Storage (SQLite)                                | Accepted                               |
-| [0012](0012-frontend-architecture-and-window-manager.md) | Frontend architecture and window manager        | Accepted                               |
-| [0013](0013-csp-and-security-headers.md)                 | CSP and security headers                        | Accepted                               |
-| [0014](0014-mobile-and-pwa.md)                           | Mobile and PWA                                  | Accepted                               |
-| [0015](0015-testing-strategy.md)                         | Testing strategy                                | Accepted                               |
-| [0016](0016-deployment-and-container-hardening.md)       | Deployment and container hardening              | Accepted                               |
-| [0017](0017-dependency-and-supply-chain-policy.md)       | Dependency and supply-chain policy              | Accepted                               |
-| [0018](0018-thumbnails-and-image-handling.md)            | Thumbnails and image handling                   | Accepted                               |
-| [0019](0019-brand-fonts-and-icons.md)                    | Brand, fonts and icons (no third-party origins) | Accepted                               |
-| [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                    | Accepted                               |
-| [0021](0021-minigames.md)                                | Minigames app                                   | Accepted                               |
-| [0022](0022-continuous-deployment.md)                    | Pull-based continuous deployment                | Accepted                               |
-| [0023](0023-hermes-window.md)                            | Framed apps (Hermes, VS Code)                   | Accepted                               |
-| [0024](0024-server-cleanup.md)                           | Cleanup app (Docker images and build cache)     | Accepted                               |
-| [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel             | Accepted (read-only); actions proposed |
-| [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer            | Proposed                               |
-| [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                 | Proposed                               |
-| [0103](0103-tools-for-other-app.md)                      | Tools for the user's other app                  | Proposed                               |
-| [0104](0104-read-only-s3-buckets-via-rclone.md)          | Read-only S3-compatible buckets via rclone      | Proposed                               |
-| [0105](0105-low-disk-notifications.md)                   | Low-disk notifications                          | Proposed                               |
-| [0106](0106-share-links-with-expiry.md)                  | Share links with expiry (HIGH RISK)             | Proposed                               |
-| [0107](0107-additional-users.md)                         | Additional users                                | Proposed                               |
+| No.                                                      | Title                                                | Status                                 |
+| -------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------- |
+| [0000](0000-template.md)                                 | Template                                             | n/a                                    |
+| [0001](0001-product-scope-and-non-goals.md)              | Product scope and non-goals                          | Accepted                               |
+| [0002](0002-threat-model-and-trust-boundaries.md)        | Threat model and trust boundaries                    | Accepted                               |
+| [0003](0003-ssh-as-the-only-host-channel.md)             | SSH as the only host channel                         | Accepted                               |
+| [0004](0004-auth-layers-and-proxy-trust.md)              | Auth layers and proxy trust                          | Accepted                               |
+| [0005](0005-sessions-csrf-and-sudo-mode.md)              | Sessions, CSRF and sudo mode                         | Accepted                               |
+| [0006](0006-file-api-and-path-safety.md)                 | File API and path safety                             | Accepted                               |
+| [0007](0007-trash-semantics.md)                          | Trash semantics                                      | Accepted                               |
+| [0008](0008-terminal-and-tmux-persistence.md)            | Terminal and tmux persistence                        | Accepted                               |
+| [0009](0009-system-monitor.md)                           | System monitor                                       | Accepted                               |
+| [0010](0010-audit-log-hash-chain.md)                     | Audit log hash chain                                 | Accepted                               |
+| [0011](0011-storage-sqlite.md)                           | Storage (SQLite)                                     | Accepted                               |
+| [0012](0012-frontend-architecture-and-window-manager.md) | Frontend architecture and window manager             | Accepted                               |
+| [0013](0013-csp-and-security-headers.md)                 | CSP and security headers                             | Accepted                               |
+| [0014](0014-mobile-and-pwa.md)                           | Mobile and PWA                                       | Accepted                               |
+| [0015](0015-testing-strategy.md)                         | Testing strategy                                     | Accepted                               |
+| [0016](0016-deployment-and-container-hardening.md)       | Deployment and container hardening                   | Accepted                               |
+| [0017](0017-dependency-and-supply-chain-policy.md)       | Dependency and supply-chain policy                   | Accepted                               |
+| [0018](0018-thumbnails-and-image-handling.md)            | Thumbnails and image handling                        | Accepted                               |
+| [0019](0019-brand-fonts-and-icons.md)                    | Brand, fonts and icons (no third-party origins)      | Accepted                               |
+| [0020](0020-desktop-icons.md)                            | Desktop icons from ~/Desktop                         | Accepted                               |
+| [0021](0021-minigames.md)                                | Minigames app                                        | Accepted                               |
+| [0022](0022-continuous-deployment.md)                    | Pull-based continuous deployment                     | Accepted                               |
+| [0023](0023-hermes-window.md)                            | Framed apps (Hermes, VS Code)                        | Accepted                               |
+| [0024](0024-server-cleanup.md)                           | Cleanup app (Docker images and build cache)          | Accepted                               |
+| [0025](0025-second-screen.md)                            | Second Screen (screen sharing between Deck browsers) | Accepted                               |
+| [0100](0100-docker-manager-over-ssh.md)                  | Docker manager over the SSH channel                  | Accepted (read-only); actions proposed |
+| [0101](0101-systemd-status-and-journal-viewer.md)        | systemd status and journalctl viewer                 | Proposed                               |
+| [0102](0102-disk-usage-tree.md)                          | Disk-usage tree                                      | Proposed                               |
+| [0103](0103-tools-for-other-app.md)                      | Tools for the user's other app                       | Proposed                               |
+| [0104](0104-read-only-s3-buckets-via-rclone.md)          | Read-only S3-compatible buckets via rclone           | Proposed                               |
+| [0105](0105-low-disk-notifications.md)                   | Low-disk notifications                               | Proposed                               |
+| [0106](0106-share-links-with-expiry.md)                  | Share links with expiry (HIGH RISK)                  | Proposed                               |
+| [0107](0107-additional-users.md)                         | Additional users                                     | Proposed                               |
 
 ## Which ADRs apply to which files
 
@@ -70,7 +71,7 @@ Before changing a file, read the ADRs listed for it. If a file matches several g
 | `apps/server/src/ssh/**`                                                                                                                                         | 0003, 0002                   |
 | `apps/server/src/auth/**`                                                                                                                                        | 0004, 0005                   |
 | `apps/server/src/http/app.ts`                                                                                                                                    | 0004, 0005, 0013             |
-| `apps/server/src/http/security.ts`                                                                                                                               | 0013, 0005, 0023             |
+| `apps/server/src/http/security.ts`                                                                                                                               | 0013, 0005, 0023, 0025       |
 | `apps/server/src/http/{errors,sockets}.ts`                                                                                                                       | 0005                         |
 | `apps/server/src/fs/{paths,service,routes,mime,range}.ts`                                                                                                        | 0006                         |
 | `apps/server/src/fs/trash.ts`                                                                                                                                    | 0007, 0006                   |
@@ -103,6 +104,7 @@ Before changing a file, read the ADRs listed for it. If a file matches several g
 | `apps/web/src/apps/games/**`, `e2e/tests/games.spec.ts`                                                                                                          | 0021, 0012, 0013             |
 | `apps/server/src/docker/**`, `apps/web/src/apps/docker/**`, `e2e/fakehost/docker`, `e2e/tests/containers.spec.ts`, `apps/server/test/integration/docker.test.ts` | 0100, 0003, 0012             |
 | `apps/server/src/cleanup/**`, `apps/web/src/apps/cleanup/**`, `apps/server/test/integration/cleanup.test.ts`                                                     | 0024, 0100, 0005             |
+| `apps/server/src/screen/**`, `apps/web/src/apps/screen/**`, `apps/server/test/integration/screen.test.ts`, `e2e/tests/screen.spec.ts`                            | 0025, 0005, 0013             |
 | `apps/web/src/apps/frame/**`, `apps/server/test/unit/config.test.ts`, `docs/EMBEDDED-APPS.md`                                                                    | 0023, 0013                   |
 | `scripts/licenses.mjs`, `package.json`, `**/package.json`, `package-lock.json`, `.npmrc`, `.nvmrc`                                                               | 0017                         |
 | `scripts/fixtures.mjs`, `test-fixtures/**`                                                                                                                       | 0015, 0009                   |

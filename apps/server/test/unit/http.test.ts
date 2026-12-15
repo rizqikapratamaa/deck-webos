@@ -118,6 +118,7 @@ describe('security headers (ADR-0013)', () => {
     expect(h['cross-origin-resource-policy']).toBe('same-origin');
     expect(h['cache-control']).toBe('no-store');
     expect(h['permissions-policy']).toContain('camera=()');
+    expect(h['permissions-policy']).toContain('display-capture=(self)');
     expect(h['access-control-allow-origin']).toBeUndefined();
   });
 });

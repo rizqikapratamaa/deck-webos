@@ -15,6 +15,7 @@ export type AppId =
   | 'games'
   | 'docker'
   | 'cleanup'
+  | 'screen'
   | 'hermes'
   | 'vscode';
 

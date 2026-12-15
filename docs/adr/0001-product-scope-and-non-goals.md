@@ -18,7 +18,7 @@ Deck is a private, browser-based desktop UI for administering one Linux server a
 
 ## Decision
 
-Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the additions the owner asked for after the first deploy (items 12–15), and nothing else:
+Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the additions the owner asked for after the first deploy (items 12–17), and nothing else:
 
 1. Desktop shell: menu bar (clock, connection LED, user menu with Lock), dock, wallpaper, windows (drag, resize, minimize, maximize, z-order, focus), layout persisted in `localStorage`, command palette (`Cmd/Ctrl+K`), light/dark/system theme, reduced motion, accessible windows and dialogs (ADR-0012).
 2. Files app: browse, list and icon views, sort, multi-select, upload, download, rename, move/copy, new folder/file, delete to trash, restore, empty trash, folder download as zip, properties, bounded name search, chmod, open by type (ADR-0006, ADR-0007).
@@ -38,6 +38,7 @@ Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the addi
     - VS Code serve-web (`VSCODE_URL`);
 15. Containers app: read-only list, stats and logs of Docker containers over SSH (ADR-0100).
 16. Cleanup app: disk use, and pruning unused Docker images and the build cache in sudo mode (ADR-0024).
+17. Second Screen app: one Deck browser shares a screen and others on the same network watch it, peer to peer (ADR-0025).
 
 Non-goals for phase 1 (each needs a new ADR before any code exists):
 
@@ -85,3 +86,4 @@ Whole repo. Entry points: `apps/server/src/index.ts`, `apps/server/src/services.
 - 2026-12-06: deviation from brief, at the owner's request: read-only Containers app (ADR-0100), item 15; Docker actions stay out of scope.
 - 2026-12-09: OpenCode's window removed from item 14 at the owner's request (ADR-0023).
 - 2026-12-15: deviation from brief, at the owner's request: Cleanup app (ADR-0024), item 16.
+- 2026-12-15: deviation from brief, at the owner's request: Second Screen app (ADR-0025), item 17. The count of later additions now reads items 12–17.

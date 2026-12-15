@@ -1,4 +1,6 @@
-/** WebSocket protocol types (ADR-0008, ADR-0009). Terminal data travels in binary frames. */
+/** WebSocket protocol types (ADR-0008, ADR-0009, ADR-0025). Terminal data travels in binary frames. */
+
+import type { ScreenSignal } from './api.js';
 
 export type TermClientControl = { t: 'resize'; cols: number; rows: number } | { t: 'ping' };
 
@@ -57,3 +59,10 @@ export interface MonitorFrame {
 }
 
 export type MonitorServerMessage = MonitorFrame | { t: 'error'; message: string };
+
+/** Second Screen relay (ADR-0025): `join`/`leave` go to the sharer, `idle` to viewers. */
+export type ScreenServerMessage =
+  | { t: 'join'; id: string }
+  | { t: 'leave'; id: string }
+  | { t: 'idle' }
+  | { t: 'signal'; from?: string; data: ScreenSignal };

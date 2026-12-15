@@ -29,6 +29,7 @@ import type { TerminalGateway } from '../term/gateway.js';
 import { monitorRoutes } from '../monitor/routes.js';
 import { cleanupRoutes } from '../cleanup/routes.js';
 import { dockerRoutes } from '../docker/routes.js';
+import { screenRoutes } from '../screen/routes.js';
 import type { MonitorPoller } from '../monitor/poller.js';
 
 export interface Services {
@@ -187,6 +188,7 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
   await app.register(monitorRoutes(s));
   await app.register(dockerRoutes(s));
   await app.register(cleanupRoutes(s));
+  await app.register(screenRoutes(s));
 
   if (existsSync(join(cfg.staticDir, 'index.html'))) {
     await app.register(fastifyStatic, {

@@ -1,6 +1,6 @@
 # Deck
 
-Deck is a private desktop in the browser for administering one Linux server. It has windows, a dock, a file manager, a terminal that survives disconnects, a text editor, an image viewer, a media player, a system monitor, a read-only view of Docker containers and their logs, a cleanup app for unused Docker images and build cache, and an audit log. It runs as one container, talks to the host only over SSH, and sits behind Caddy and Authelia at `https://deck.itsqika.com`. It has one user.
+Deck is a private desktop in the browser for administering one Linux server. It has windows, a dock, a file manager, a terminal that survives disconnects, a text editor, an image viewer, a media player, a system monitor, a read-only view of Docker containers and their logs, a cleanup app for unused Docker images and build cache, a second-screen app that shows one browser's screen on another device on the same network, and an audit log. It runs as one container, talks to the host only over SSH, and sits behind Caddy and Authelia at `https://deck.itsqika.com`. It has one user.
 
 A terminal in Deck is a shell on the server, so security decides every trade-off. The [ADRs](docs/adr/README.md) record each decision.
 
