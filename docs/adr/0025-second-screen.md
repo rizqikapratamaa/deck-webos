@@ -27,7 +27,7 @@ Deviation from brief: the owner asked for this feature on 2026-12-15.
    - There is one sharer. A new sharer replaces the old one, whose socket closes with code 4409.
    - At most 4 viewers (`MAX_VIEWERS`). A fifth watch socket closes with code 4429.
    - The sharer receives `join` and `leave` with a random viewer id. Viewers receive `idle` when nobody shares.
-3. **Media path:** `RTCPeerConnection` with no ICE servers, so only host candidates are used. The video goes directly between the two browsers, encrypted with DTLS-SRTP, and only within the same local network. No STUN or TURN server is used, so there is no third-party origin (ADR-0019).
+3. **Media path:** `RTCPeerConnection`, with video sent at a `maxBitrate` of 20 Mbit/s (`MAX_BITRATE`): the browser default, measured at about 2.1 Mbit/s in Chromium, blurred text. It uses no ICE servers, so only host candidates are used. The video goes directly between the two browsers, encrypted with DTLS-SRTP, and only within the same local network. No STUN or TURN server is used, so there is no third-party origin (ADR-0019).
 4. **Permissions-Policy:** `display-capture=(self)` instead of `display-capture=()` (ADR-0013).
 5. **Audit:** `screen.share` and `screen.watch` when a relay socket opens.
 6. **When sharing ends:**
@@ -74,3 +74,4 @@ Deviation from brief: the owner asked for this feature on 2026-12-15.
 ## Changelog
 
 - 2026-12-15: Created.
+- 2026-12-15: video `maxBitrate` raised to 20 Mbit/s after the owner found the picture blurred at the default rate.

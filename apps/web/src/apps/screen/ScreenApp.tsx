@@ -9,6 +9,7 @@ import styles from './Screen.module.css';
 // No ICE servers: only host candidates, so the video stays on the local network (ADR-0025).
 const RTC: RTCConfiguration = { iceServers: [] };
 const RETRY_MS = 2_000;
+const MAX_BITRATE = 20_000_000;
 
 /**
  * Second Screen (ADR-0025): one browser shares a screen (pick a virtual display to extend
@@ -163,7 +164,13 @@ function Share({
       const pc = new RTCPeerConnection(RTC);
       peers.current.set(id, pc);
       setViewers(peers.current.size);
-      for (const t of stream.getTracks()) pc.addTrack(t, stream);
+      // Browsers cap video near 2.5 Mbit/s, which blurs text; the local network takes far more.
+      for (const t of stream.getTracks())
+        pc.addTransceiver(t, {
+          direction: 'sendonly',
+          streams: [stream],
+          sendEncodings: [{ maxBitrate: MAX_BITRATE }],
+        });
       pc.onicecandidate = (e) => {
         if (e.candidate) send({ t: 'signal', to: id, data: { candidate: e.candidate.toJSON() } });
       };
