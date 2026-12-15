@@ -27,6 +27,7 @@ import type { ThumbService } from '../fs/thumbs.js';
 import { termRoutes } from '../term/routes.js';
 import type { TerminalGateway } from '../term/gateway.js';
 import { monitorRoutes } from '../monitor/routes.js';
+import { cleanupRoutes } from '../cleanup/routes.js';
 import { dockerRoutes } from '../docker/routes.js';
 import type { MonitorPoller } from '../monitor/poller.js';
 
@@ -185,6 +186,7 @@ export async function buildApp(s: Services): Promise<FastifyInstance> {
   await app.register(termRoutes(s));
   await app.register(monitorRoutes(s));
   await app.register(dockerRoutes(s));
+  await app.register(cleanupRoutes(s));
 
   if (existsSync(join(cfg.staticDir, 'index.html'))) {
     await app.register(fastifyStatic, {

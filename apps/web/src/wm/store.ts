@@ -22,6 +22,7 @@ export const KNOWN_APPS: readonly AppId[] = [
   'settings',
   'games',
   'docker',
+  'cleanup',
   'hermes',
   'vscode',
 ];

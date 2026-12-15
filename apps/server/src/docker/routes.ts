@@ -23,7 +23,7 @@ const zLogsQuery = z.object({
 });
 
 /** Maps a failed docker run to an HTTP error; the CLI's message goes to the user, not the logs. */
-function failed(r: ExecResult, out: string): HttpError {
+export function failed(r: ExecResult, out: string): HttpError {
   if (r.code === 127)
     return new HttpError(
       503,

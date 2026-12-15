@@ -273,3 +273,19 @@ export interface DockerLogs {
 }
 
 export const DOCKER_LOG_TAILS = [100, 500, 2000] as const;
+
+/** Cleanup app (ADR-0024): disk use of `/` and the rows of `docker system df`. */
+export interface CleanupState {
+  /** Bytes. */
+  disk: { size: number; used: number; avail: number };
+  /** Sizes as Docker prints them, such as "8.426GB (81%)". */
+  docker: { type: string; size: string; reclaimable: string }[];
+}
+
+/** What the Cleanup app can prune: unused images, and the build cache. */
+export const CLEANUP_TARGETS = ['images', 'build-cache'] as const;
+
+export interface CleanupResult {
+  /** As Docker prints it, such as "11.86GB". */
+  reclaimed: string;
+}

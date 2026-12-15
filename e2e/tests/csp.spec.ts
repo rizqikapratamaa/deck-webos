@@ -18,6 +18,7 @@ test('every app loads with no CSP violation and no other origin', async ({ deskt
     ['System Monitor', 'monitor'],
     ['Audit Log', 'audit'],
     ['Settings', 'settings'],
+    ['Cleanup', 'cleanup'],
   ] as const) {
     await openApp(page, dock, id);
   }

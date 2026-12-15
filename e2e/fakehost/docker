@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stub of the docker CLI for the read-only Containers app (ADR-0100). Answers only the
+# Stub of the docker CLI for the Containers app (ADR-0100) and the Cleanup app (ADR-0024). Answers only the
 # commands Deck runs; any other use fails, so the tests notice new commands.
 A=$(printf 'a%.0s' {1..64}); B=$(printf 'b%.0s' {1..64}); C=$(printf 'c%.0s' {1..64})
 case "$1" in
@@ -23,6 +23,19 @@ logs)
   "$B" | "$C") printf '2026-12-05T10:00:00Z ready\n' ;;
   *) echo "Error response from daemon: No such container: $5" >&2; exit 1 ;;
   esac
+  ;;
+system)
+  [ "$2" = df ] && [ "$3" = --format ] || { echo "unexpected: $*" >&2; exit 2; }
+  printf '{"type":"Images","size":"10.3GB","reclaimable":"8.426GB (81%%)"}\n'
+  printf '{"type":"Build Cache","size":"15.02GB","reclaimable":"11.86GB"}\n'
+  ;;
+image)
+  [ "$*" = "image prune --all --force" ] || { echo "unexpected: $*" >&2; exit 2; }
+  printf 'Deleted Images:\nuntagged: example/old:1\n\nTotal reclaimed space: 8.4GB\n'
+  ;;
+builder)
+  [ "$*" = "builder prune --all --force" ] || { echo "unexpected: $*" >&2; exit 2; }
+  printf 'ID\tRECLAIMABLE\tSIZE\nabc\ttrue\t1MB\nTotal:\t11.86GB\n'
   ;;
 *) echo "docker stub: unsupported: $*" >&2; exit 2 ;;
 esac

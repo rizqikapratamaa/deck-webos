@@ -37,6 +37,7 @@ Phase 1 builds exactly the features of brief §2.1 (items 1–11), plus the addi
     - the owner's Hermes Agent Webapp (`HERMES_URL`);
     - VS Code serve-web (`VSCODE_URL`);
 15. Containers app: read-only list, stats and logs of Docker containers over SSH (ADR-0100).
+16. Cleanup app: disk use, and pruning unused Docker images and the build cache in sudo mode (ADR-0024).
 
 Non-goals for phase 1 (each needs a new ADR before any code exists):
 
@@ -83,3 +84,4 @@ Whole repo. Entry points: `apps/server/src/index.ts`, `apps/server/src/services.
 - 2026-12-09: deviation from brief, at the owner's request: VS Code and OpenCode windows join item 14 (ADR-0023).
 - 2026-12-06: deviation from brief, at the owner's request: read-only Containers app (ADR-0100), item 15; Docker actions stay out of scope.
 - 2026-12-09: OpenCode's window removed from item 14 at the owner's request (ADR-0023).
+- 2026-12-15: deviation from brief, at the owner's request: Cleanup app (ADR-0024), item 16.

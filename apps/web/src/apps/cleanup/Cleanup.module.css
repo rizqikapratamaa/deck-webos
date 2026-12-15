@@ -1,0 +1,62 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--c-surface-1);
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.grow p {
+  margin: var(--s-1) 0 0;
+  font-size: var(--text-sm);
+}
+.meter {
+  height: 6px;
+  margin: var(--s-3) var(--s-3) 0;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-3);
+  overflow: hidden;
+}
+.meter > div {
+  height: 100%;
+  background: var(--c-accent);
+}
+.error {
+  margin: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-2);
+  background: var(--c-danger-weak);
+  color: var(--c-danger);
+}
+.list {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-3);
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-3);
+  background: var(--c-surface-2);
+}
+.mobile .item {
+  flex-direction: column;
+  align-items: stretch;
+}

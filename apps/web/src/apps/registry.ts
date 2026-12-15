@@ -3,6 +3,7 @@ import { EMBED_APPS, type EmbedApp, type Embeds } from '@deck/shared';
 import {
   Activity,
   Bot,
+  BrushCleaning,
   Code2,
   Container,
   FileText,
@@ -128,6 +129,17 @@ export const APPS: Record<AppId, AppDef> = {
     min: { w: 340, h: 260 },
     inDock: true,
     description: 'Containers, their state and logs (read-only)',
+  },
+  cleanup: {
+    id: 'cleanup',
+    title: 'Cleanup',
+    icon: BrushCleaning,
+    component: lazy(() => import('./cleanup/CleanupApp')),
+    singleton: true,
+    size: { w: 560, h: 420 },
+    min: { w: 320, h: 300 },
+    inDock: true,
+    description: 'Free disk space: unused Docker images and build cache',
   },
   hermes: {
     id: 'hermes',

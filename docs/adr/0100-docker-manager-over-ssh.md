@@ -66,3 +66,4 @@ Deviation from brief: the owner asked for the read-only part on 2026-12-06 and c
 
 - 2026-12-05: Proposed.
 - 2026-12-06: Accepted for the read-only view (list, stats, logs). Actions stay proposed.
+- 2026-12-15: the Cleanup app (ADR-0024) uses the same docker CLI over SSH to prune unused images and the build cache, in sudo mode. The Containers app itself stays read-only.
